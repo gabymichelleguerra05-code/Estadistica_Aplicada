@@ -1,0 +1,1010 @@
+---
+title: "Estructura del gasto alimentario en México"
+subtitle: "Análisis estadístico descriptivo, inferencial y multivariado"
+author: "Jacqueline Cruz y Gabriela Alvarez"
+affiliation: "UNAM | ENES Unidad León | Economía Industrial"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+lang: es
+editor: visual
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-title: "Contenido"
+    toc-location: left
+    toc-depth: 3
+    number-sections: false
+    code-fold: true
+    code-summary: "Ver código en R"
+    code-copy: true
+    code-tools: true
+    smooth-scroll: true
+    back-to-top-navigation: true
+    fig-align: center
+    title-block-banner: "#134E4A"
+    title-block-banner-color: "#FFFFFF"
+    mainfont: "Segoe UI"
+    fontsize: 1.05em
+    linestretch: 1.6
+    embed-resources: true
+---
+
+```{=html}
+<div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:25px; border-radius:12px; border-bottom:3px solid #134E4A; margin:25px 0;">
+
+<img src="unam.png" alt="UNAM" style="width:100px; height:auto;">
+
+<div style="text-align:center; color:#134E4A; padding:15px;">
+<strong>Universidad Nacional Autónoma de México</strong>
+<br>
+Escuela Nacional de Estudios Superiores, Unidad León
+<br>
+Licenciatura en Economía Industrial
+</div>
+
+<img src="enes.png" alt="ENES León" style="width:100px; height:auto;">
+
+</div>
+```
+
+```{=html}
+<h2 style="color:#134E4A;">Ficha técnica del estudio</h2>
+
+<div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin:25px 0;">
+
+<div style="background:#134E4A; color:white; padding:25px; border-radius:12px;">
+<div style="font-size:36px; font-weight:bold;">32</div>
+<div>Entidades federativas</div>
+</div>
+
+<div style="background:#0F766E; color:white; padding:25px; border-radius:12px;">
+<div style="font-size:36px; font-weight:bold;">15</div>
+<div>Categorías alimentarias</div>
+</div>
+
+<div style="background:#E8F3F0; color:#134E4A; padding:25px; border-radius:12px;">
+<div style="font-size:28px; font-weight:bold;">México</div>
+<div>Cobertura geográfica</div>
+</div>
+
+<div style="background:#E8F3F0; color:#134E4A; padding:25px; border-radius:12px;">
+<div style="font-size:28px; font-weight:bold;">RStudio</div>
+<div>Herramienta estadística</div>
+</div>
+
+</div>
+```
+
+# PARTE 1: EDA
+
+**Objetivo del estudio:** analizar la estructura del gasto alimentario de las 32 entidades de México, identificar diferencias regionales y determinar si existen patrones de gasto similares entre los estados.
+
+## Cargar la data
+
+```{r}
+#| include: false
+
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
+DATA <- read.csv("DATA.csv")
+
+```
+
+```{r}
+head(DATA)
+```
+
+## Preparar la data
+
+```{r}
+library(tidyverse)
+if (requireNamespace("sf", quietly = TRUE)) library(sf)
+mapa_disponible <- requireNamespace("sf", quietly = TRUE) && all(file.exists(c("00ent.shp", "00ent.shx", "00ent.dbf")))
+
+# Asumo que tu objeto se llama DATA.
+# Esto arregla dos cosas:
+# 1) CVE_ENT debe ser texto con dos dígitos ("01", "02"...) para unir con el mapa
+# 2) ZONA se vuelve factor con un orden lógico
+DATA <- DATA |>
+  mutate(
+    CVE_ENT = sprintf("%02d", as.integer(CVE_ENT)),
+    ZONA    = factor(ZONA, levels = c("NORTE", "CENTRO", "SUR"))
+  )
+
+# Variables numéricas de interés.
+# Excluimos suma_alimentos porque vale 100 en todos los estados (no varía).
+vars_alim <- c("cereales", "carnes", "pescado", "leche", "huevo", "aceites",
+               "tuberculo", "verduras", "frutas", "azucar", "cafe", "especias",
+               "otros_alim", "bebidas", "ali_fuera")
+
+# Paleta azul que usaremos en todo el documento
+azul_claro <- "#DEEBF7"
+azul_medio <- "#4292C6"
+azul_fuerte <- "#08306B"
+col_zona <- c(NORTE = "#9ECAE1", CENTRO = "#4292C6", SUR = "#08306B")
+
+# Tema simple y limpio para todas las gráficas
+theme_set(theme_minimal(base_size = 12))
+```
+
+## Estructura de la data
+
+```{r}
+glimpse(DATA)                 # tipos de variables y primeras filas
+dim(DATA)                     # filas y columnas
+sum(is.na(DATA))              # valores faltantes (debería ser 0)
+table(DATA$ZONA)              # estados por zona
+```
+
+## Tabla de estadistica descriptiva
+
+```{r}
+tabla_desc <- DATA |>
+  select(all_of(vars_alim)) |>
+  pivot_longer(everything(), names_to = "alimento", values_to = "porcentaje") |>
+  group_by(alimento) |>
+  summarise(
+    media   = mean(porcentaje),
+    mediana = median(porcentaje),
+    desv_est = sd(porcentaje),
+    minimo  = min(porcentaje),
+    maximo  = max(porcentaje),
+    cv      = desv_est / media * 100,   # coeficiente de variación (%)
+    .groups = "drop"
+  ) |>
+  arrange(desc(media)) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+tabla_desc   # en RStudio: View(tabla_desc)
+```
+
+## Gasto promedio por categoria
+
+```{r}
+ggplot(tabla_desc, aes(x = reorder(alimento, media), y = media)) +
+  geom_col(fill = azul_medio) +
+  coord_flip() +
+  labs(title = "Distribución promedio del gasto en alimentos",
+       x = NULL, y = "Porcentaje del gasto (%)")
+```
+
+## Histogramas por categoria
+
+```{r}
+DATA |>
+  select(all_of(vars_alim)) |>
+  pivot_longer(everything(), names_to = "alimento", values_to = "porcentaje") |>
+  ggplot(aes(x = porcentaje)) +
+  geom_histogram(bins = 8, fill = azul_medio, color = "white") +
+  facet_wrap(~ alimento, scales = "free") +   # "free": cada panel con su propia escala
+  labs(title = "Histogramas por categoría de gasto",
+       x = "Porcentaje (%)", y = "Número de estados")
+```
+
+## Boxplots
+
+```{r}
+DATA |>
+  select(all_of(vars_alim)) |>
+  pivot_longer(everything(), names_to = "alimento", values_to = "porcentaje") |>
+  ggplot(aes(x = reorder(alimento, porcentaje, median), y = porcentaje)) +
+  geom_boxplot(fill = azul_claro, color = azul_fuerte) +
+  coord_flip() +
+  labs(title = "Boxplots por categoría de gasto",
+       x = NULL, y = "Porcentaje (%)")
+```
+
+## Comparación por zona
+
+```{r}
+# Tabla: promedio por zona
+tabla_zona <- DATA |>
+  group_by(ZONA) |>
+  summarise(across(all_of(vars_alim), mean), n_estados = n(), .groups = "drop") |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+tabla_zona
+
+# Boxplots por zona para las categorías más importantes
+DATA |>
+  select(ZONA, carnes, cereales, ali_fuera, verduras, otros_alim, leche) |>
+  pivot_longer(-ZONA, names_to = "alimento", values_to = "porcentaje") |>
+  ggplot(aes(x = ZONA, y = porcentaje, fill = ZONA)) +
+  geom_boxplot(alpha = 0.9) +
+  facet_wrap(~ alimento, scales = "free_y") +
+  scale_fill_manual(values = col_zona) +
+  labs(title = "Gasto por zona geográfica", x = NULL, y = "Porcentaje (%)") +
+  theme(legend.position = "none")
+```
+
+## Matriz de correlación
+
+```{r}
+cor_mat <- cor(DATA[, vars_alim])
+
+cor_mat |>
+  as.data.frame() |>
+  rownames_to_column("var1") |>
+  pivot_longer(-var1, names_to = "var2", values_to = "correlacion") |>
+  ggplot(aes(x = var1, y = var2, fill = correlacion)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(correlacion, 2)), size = 2.8) +
+  scale_fill_gradient2(low = azul_fuerte, mid = "white", high = "#B2182B",
+                       midpoint = 0, limits = c(-1, 1)) +
+  labs(title = "Correlación entre categorías de gasto", x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+## Mapa
+
+```{r}
+if (mapa_disponible) {
+mapa <- st_read("00ent.shp", options = "ENCODING=LATIN1", quiet = TRUE) |>
+  mutate(CVE_ENT = as.character(CVE_ENT)) |>
+  left_join(DATA, by = "CVE_ENT")
+
+# Mapa 1: una variable continua (cambia "ali_fuera" por la que quieras)
+ggplot(mapa) +
+  geom_sf(aes(fill = ali_fuera), color = "white", linewidth = 0.2) +
+  scale_fill_gradient(low = azul_claro, high = azul_fuerte, name = "%") +
+  labs(title = "Gasto en alimentos fuera del hogar (%)") +
+  theme_void()
+
+# Mapa 2: zonas
+ggplot(mapa) +
+  geom_sf(aes(fill = ZONA), color = "white", linewidth = 0.2) +
+  scale_fill_manual(values = col_zona, name = "Zona") +
+  labs(title = "Zonas geográficas") +
+  theme_void()
+} else {
+  cat("Mapa no disponible: se requieren los archivos cartograficos y el paquete sf.")
+}
+```
+
+**Interpretación final:** la estructura del gasto alimentario no es homogénea hablando territorialmente. El Norte destaca por las bebidas, el Centro por los alimentos fuera del hogar y el Sur por las carnes. Estas diferencias podrían relacionarse con factores económicos, culturales y geográficos. Sin embargo, aún no conocemos si dichas diferencias son estadísticamente significativas.
+
+# PARTE 2: ESTIMACIÓN POR INTERVALOS DE CONFIANZA
+
+**Objetivo de sección:** En esta parte se busca estimar parámetros mediante rangos de valores con un nivel de confianza del 95%.
+
+## IC para la medida de una variable
+
+```{r}
+x <- DATA$carnes           # cambia "carnes" por la variable que quieras
+n <- length(x)
+media <- mean(x)
+s <- sd(x)
+
+nivel <- 0.95
+alfa <- 1 - nivel
+
+t_crit <- qt(1 - alfa/2, df = n - 1)   # valor crítico de la t de Student
+error  <- t_crit * s / sqrt(n)         # margen de error
+
+c(inferior = media - error, media = media, superior = media + error)
+
+# Lo mismo con la función de R (debe dar igual):
+t.test(x, conf.level = 0.95)$conf.int
+```
+
+## IC de la medida para las 15 categorias
+
+```{r}
+tabla_ic <- DATA |>
+  select(all_of(vars_alim)) |>
+  pivot_longer(everything(), names_to = "alimento", values_to = "porcentaje") |>
+  group_by(alimento) |>
+  summarise(
+    n        = n(),
+    media    = mean(porcentaje),
+    error    = qt(0.975, df = n - 1) * sd(porcentaje) / sqrt(n),
+    inferior = media - error,
+    superior = media + error,
+    .groups = "drop"
+  ) |>
+  arrange(desc(media)) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+tabla_ic
+```
+
+## Grafica de los intervalos
+
+```{r}
+ggplot(tabla_ic, aes(x = reorder(alimento, media), y = media)) +
+  geom_errorbar(aes(ymin = inferior, ymax = superior),
+                width = 0.25, color = azul_fuerte) +
+  geom_point(size = 3, color = azul_medio) +
+  coord_flip() +
+  labs(title = "Intervalos de confianza del 95% para la media",
+       x = NULL, y = "Porcentaje del gasto (%)")
+```
+
+## IC para la varianza ( distribución ji cuadrada)
+
+```{r}
+x <- DATA$carnes
+n <- length(x)
+s2 <- var(x)
+
+inf_var <- (n - 1) * s2 / qchisq(0.975, df = n - 1)
+sup_var <- (n - 1) * s2 / qchisq(0.025, df = n - 1)
+
+c(inferior = inf_var, varianza = s2, superior = sup_var)
+
+# Para la desviación estándar, saca raíz cuadrada:
+sqrt(c(inferior = inf_var, superior = sup_var))
+```
+
+## IC para la diferencia de las medias
+
+```{r}
+norte <- DATA |> filter(ZONA == "NORTE") |> pull(carnes)
+sur   <- DATA |> filter(ZONA == "SUR")   |> pull(carnes)
+
+# Welch (no supone varianzas iguales; es la opción por defecto en R)
+t.test(norte, sur, conf.level = 0.95)
+
+# Si en clase verificaron que las varianzas son iguales, usa:
+t.test(norte, sur, var.equal = TRUE, conf.level = 0.95)
+```
+
+## IC para una proporción
+
+```{r}
+exitos <- sum(DATA$ali_fuera > 17)
+n <- nrow(DATA)
+
+p_hat <- exitos / n
+z_crit <- qnorm(0.975)
+error <- z_crit * sqrt(p_hat * (1 - p_hat) / n)
+
+c(inferior = p_hat - error, proporcion = p_hat, superior = p_hat + error)
+
+# Con la función de R (usa otro método, así que puede variar un poco):
+prop.test(exitos, n, conf.level = 0.95)$conf.int
+```
+
+**Interpretación final:** los intervalos de confianza permiten cuantificar la incertidumbre de las estimaciones y aportan evidencia de diferencias regionales en el gasto alimentario.
+
+# PARTE 3 PRUEBAS DE HIPÓTESIS
+
+**Objetivo**: en este apartado se busca determinar si existe suficiente evidencia estadística para rechazar las hipótesis nulas planteadas.
+
+## Supuesto de normalidad (Shapiro-Wilk)
+
+```{r}
+# H0: los datos son normales
+# H1: los datos NO son normales
+shapiro.test(DATA$carnes)
+```
+
+```{r}
+ggplot(DATA, aes(sample = carnes)) +
+  stat_qq(color = azul_medio, size = 2) +
+  stat_qq_line(color = azul_fuerte) +
+  labs(title = "Gráfica Q-Q: carnes", x = "Cuantiles teóricos", y = "Cuantiles de la muestra")
+```
+
+## Prueba t para una media
+
+```{r}
+# H0: la media es 15
+# H1: la media es distinta de 15
+t.test(DATA$carnes, mu = 15)
+```
+
+## Prueba t para dos grupos (Norte y Sur)
+
+```{r}
+norte <- DATA |> filter(ZONA == "NORTE") |> pull(carnes)
+sur   <- DATA |> filter(ZONA == "SUR")   |> pull(carnes)
+
+# H0: las medias son iguales
+# H1: las medias son distintas
+t.test(norte, sur)
+```
+
+```{r}
+DATA |>
+  filter(ZONA %in% c("NORTE", "SUR")) |>
+  ggplot(aes(x = ZONA, y = carnes, fill = ZONA)) +
+  geom_boxplot(alpha = 0.9, width = 0.5) +
+  scale_fill_manual(values = col_zona) +
+  labs(title = "Gasto en carnes: Norte vs Sur", x = NULL, y = "Porcentaje (%)") +
+  theme(legend.position = "none")
+```
+
+**Interpretación:** las pruebas respaldan la existencia de diferencias en el gasto alimentario. No obstante, el incumplimiento de la normalidad obliga a interpretar las pruebas paramétricas con precaución y considerar métodos no paramétricos.
+
+# Parte 4: ANOVA
+
+## carnes
+
+```{r}
+ggplot(DATA, aes(x = ZONA, y = carnes, fill = ZONA)) +
+  geom_boxplot(alpha = 0.9, width = 0.5) +
+  geom_jitter(width = 0.1, color = "gray30", size = 1.5) +
+  scale_fill_manual(values = col_zona) +
+  labs(title = "Gasto en carnes por zona", x = NULL, y = "Porcentaje (%)") +
+  theme(legend.position = "none")
+```
+
+## ANOVA (carnes)
+
+```{r}
+# H0: las tres zonas tienen la misma media
+# H1: al menos una zona tiene una media distinta
+modelo <- aov(carnes ~ ZONA, data = DATA)
+summary(modelo)
+```
+
+## Revisar los supuestos
+
+```{r}
+# Normalidad de los residuos
+# H0: los residuos son normales
+shapiro.test(residuals(modelo))
+
+# Igualdad de varianzas entre zonas
+# H0: las varianzas de las tres zonas son iguales
+bartlett.test(carnes ~ ZONA, data = DATA)
+```
+
+```{r}
+ggplot(data.frame(res = residuals(modelo)), aes(sample = res)) +
+  stat_qq(color = azul_medio, size = 2) +
+  stat_qq_line(color = azul_fuerte) +
+  labs(title = "Q-Q de los residuos del ANOVA",
+       x = "Cuantiles teóricos", y = "Cuantiles de los residuos")
+```
+
+## Prueba de Tukey
+
+```{r}
+tukey <- TukeyHSD(modelo)
+tukey
+```
+
+```{r}
+tukey_df <- as.data.frame(tukey$ZONA)
+tukey_df$comparacion <- rownames(tukey_df)
+
+ggplot(tukey_df, aes(x = comparacion, y = diff)) +
+  geom_errorbar(aes(ymin = lwr, ymax = upr), width = 0.2, color = azul_fuerte) +
+  geom_point(size = 3, color = azul_medio) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#B2182B") +
+  coord_flip() +
+  labs(title = "Comparaciones de Tukey (IC 95%)",
+       x = NULL, y = "Diferencia de medias (puntos porcentuales)")
+```
+
+## Si no se cumplen los supuestos
+
+```{r}
+# H0: las tres zonas tienen la misma distribución
+kruskal.test(carnes ~ ZONA, data = DATA)
+```
+
+## Tabla ANOVA para las 15 categorias
+
+```{r}
+tabla_anova <- map_dfr(vars_alim, function(v) {
+  
+  # Ajustamos el modelo para la variable v
+  modelo <- aov(DATA[[v]] ~ DATA$ZONA)
+  
+  tibble(
+    alimento    = v,
+    F_valor     = summary(modelo)[[1]][["F value"]][1],
+    p_anova     = summary(modelo)[[1]][["Pr(>F)"]][1],
+    p_shapiro   = shapiro.test(residuals(modelo))$p.value,
+    p_bartlett  = bartlett.test(DATA[[v]] ~ DATA$ZONA)$p.value,
+    p_kruskal   = kruskal.test(DATA[[v]] ~ DATA$ZONA)$p.value
+  )
+}) |>
+  mutate(
+    supuestos_ok = p_shapiro > 0.05 & p_bartlett > 0.05,
+    # Qué p-valor te sirve: el del ANOVA si se cumplen los supuestos, si no el de Kruskal
+    p_valido     = if_else(supuestos_ok, p_anova, p_kruskal),
+    prueba_valida = if_else(supuestos_ok, "ANOVA", "Kruskal-Wallis"),
+    significativa_5 = p_valido < 0.05,
+    across(where(is.numeric), ~ round(.x, 4))
+  ) |>
+  arrange(p_valido)
+
+tabla_anova   # en RStudio: View(tabla_anova)
+```
+
+```{r}
+ggplot(tabla_anova, aes(x = reorder(alimento, -p_valido), y = -log10(p_valido),
+                        fill = significativa_5)) +
+  geom_col() +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed", color = "#B2182B") +
+  coord_flip() +
+  scale_fill_manual(values = c("TRUE" = azul_fuerte, "FALSE" = "#C6DBEF"),
+                    labels = c("TRUE" = "p < 0.05", "FALSE" = "p ≥ 0.05"), name = NULL) +
+  labs(title = "Diferencias entre zonas por categoría de gasto",
+       subtitle = "Barras más largas = más evidencia de diferencia (la línea roja marca p = 0.05)",
+       x = NULL, y = "-log10(p-valor)")
+```
+
+```{r}
+# Categorías donde las zonas sí difieren
+categorias_sig <- tabla_anova |> filter(significativa_5) |> pull(alimento)
+categorias_sig
+
+# Tukey para cada una de ellas
+tukey_todas <- map_dfr(categorias_sig, function(v) {
+  modelo <- aov(DATA[[v]] ~ DATA$ZONA)
+  res <- as.data.frame(TukeyHSD(modelo)[[1]])
+  res$comparacion <- rownames(res)
+  res$alimento <- v
+  res
+}) |>
+  select(alimento, comparacion, diff, lwr, upr, p_ajustado = `p adj`) |>
+  mutate(across(where(is.numeric), ~ round(.x, 4)))
+
+tukey_todas
+```
+
+```{r}
+# categorias_sig viene del Paso 4 (las categorías significativas)
+DATA |>
+  select(ZONA, all_of(categorias_sig)) |>
+  pivot_longer(-ZONA, names_to = "alimento", values_to = "porcentaje") |>
+  group_by(ZONA, alimento) |>
+  summarise(media = mean(porcentaje), .groups = "drop") |>
+  ggplot(aes(x = ZONA, y = media, fill = ZONA)) +
+  geom_col() +
+  facet_wrap(~ alimento, scales = "free_y") +
+  scale_fill_manual(values = col_zona) +
+  labs(title = "Gasto promedio por zona en las categorías con diferencias",
+       x = NULL, y = "Porcentaje promedio (%)") +
+  theme(legend.position = "none")
+```
+
+**Interpretación:** existe evidencia estadística de heterogeneidad regional en 9/15 categorías alimentarias, considerando pruebas individuales al 5% de significancia. Los cereales, por el contrario presentan poca evidencia de diferencias regionales, lo cual es consistente con la homogeneidad observada en la estadística descriptiva.
+
+# PARTE 5: PCA
+
+**Objetivo:** reducir la dimensionalidad de las 15 variables alimentarias e identificar los principales patrones de gasto que explican las diferencias entre estados.
+
+## Calcular PCA
+
+```{r}
+pca <- prcomp(DATA[, vars_alim], center = TRUE, scale. = TRUE)
+summary(pca)
+```
+
+## Tabla de eigenvalores y varianza explicada
+
+```{r}
+tabla_pca <- tibble(
+  componente = paste0("PC", 1:length(pca$sdev)),
+  eigenvalor = pca$sdev^2,
+  varianza   = eigenvalor / sum(eigenvalor) * 100,
+  var_acum   = cumsum(varianza)
+) |>
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+tabla_pca
+```
+
+## Scree Plot
+
+```{r}
+ggplot(tabla_pca[1:10, ], aes(x = factor(componente, levels = componente), y = varianza)) +
+  geom_col(fill = azul_medio) +
+  geom_line(aes(group = 1), color = azul_fuerte, linewidth = 1) +
+  geom_point(color = azul_fuerte, size = 2) +
+  geom_text(aes(label = paste0(round(varianza, 1), "%")), vjust = -0.7, size = 3) +
+  labs(title = "Scree plot: varianza explicada por componente",
+       x = NULL, y = "Varianza explicada (%)")
+```
+
+## Loadings (cómo se forma cada componente)
+
+```{r}
+loadings <- as.data.frame(pca$rotation[, 1:3]) |>
+  rownames_to_column("alimento") |>
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+loadings
+```
+
+## Gráfica de los loadings de PC1 y PC2
+
+```{r}
+loadings |>
+  select(alimento, PC1, PC2) |>
+  pivot_longer(-alimento, names_to = "componente", values_to = "loading") |>
+  ggplot(aes(x = alimento, y = loading, fill = loading)) +
+  geom_col() +
+  coord_flip() +
+  facet_wrap(~ componente) +
+  scale_fill_gradient2(low = azul_fuerte, mid = "white", high = "#B2182B", midpoint = 0) +
+  labs(title = "Loadings de PC1 y PC2", x = NULL, y = "Loading") +
+  theme(legend.position = "none")
+```
+
+## Contribución de cada variable
+
+ 
+
+```{r}
+contribucion <- tibble(
+  alimento = vars_alim,
+  PC1 = pca$rotation[, 1]^2 * 100,
+  PC2 = pca$rotation[, 2]^2 * 100
+) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+contribucion |> arrange(desc(PC1))
+```
+
+## Proyección de los estados
+
+```{r}
+scores <- as.data.frame(pca$x[, 1:3]) |>
+  mutate(ABR_ENT = DATA$ABR_ENT, ZONA = DATA$ZONA)
+
+# Porcentaje de varianza para los ejes
+v1 <- round(tabla_pca$varianza[1], 1)
+v2 <- round(tabla_pca$varianza[2], 1)
+
+ggplot(scores, aes(x = PC1, y = PC2, color = ZONA)) +
+  geom_hline(yintercept = 0, color = "gray80") +
+  geom_vline(xintercept = 0, color = "gray80") +
+  geom_point(size = 3) +
+  geom_text(aes(label = ABR_ENT), vjust = -0.8, size = 3, show.legend = FALSE) +
+  scale_color_manual(values = col_zona) +
+  labs(title = "Proyección de los estados en PC1 y PC2",
+       x = paste0("PC1 (", v1, "%)"), y = paste0("PC2 (", v2, "%)"))
+```
+
+## Biplot (estados y variables juntos)
+
+```{r}
+# Las flechas se multiplican por un factor para que se vean en la escala de los puntos
+flechas <- as.data.frame(pca$rotation[, 1:2]) |>
+  rownames_to_column("alimento")
+factor_escala <- 4
+
+ggplot(scores, aes(x = PC1, y = PC2)) +
+  geom_hline(yintercept = 0, color = "gray85") +
+  geom_vline(xintercept = 0, color = "gray85") +
+  geom_point(aes(color = ZONA), size = 2.5) +
+  geom_segment(data = flechas,
+               aes(x = 0, y = 0, xend = PC1 * factor_escala, yend = PC2 * factor_escala),
+               arrow = arrow(length = unit(0.2, "cm")), color = "gray30") +
+  geom_text(data = flechas,
+            aes(x = PC1 * factor_escala * 1.12, y = PC2 * factor_escala * 1.12, label = alimento),
+            size = 3, color = "gray20") +
+  scale_color_manual(values = col_zona) +
+  labs(title = "Biplot: estados y categorías de gasto",
+       x = paste0("PC1 (", v1, "%)"), y = paste0("PC2 (", v2, "%)"))
+```
+
+## Mapa de las puntuaciones del PC1
+
+```{r}
+if (mapa_disponible) {
+mapa_pca <- mapa |>
+  left_join(select(scores, ABR_ENT, PC1, PC2), by = "ABR_ENT")
+
+ggplot(mapa_pca) +
+  geom_sf(aes(fill = PC1), color = "white", linewidth = 0.2) +
+  scale_fill_gradient(low = azul_claro, high = azul_fuerte, name = "PC1") +
+  labs(title = "Puntuación de cada estado en PC1") +
+  theme_void()
+} else {
+  cat("Mapa no disponible: se requieren los archivos cartograficos y el paquete sf.")
+}
+```
+
+**Interpretación:** la estructura del gasto alimentario puede resumirse mediante patrones multidimensionales. Las dos primeras componentes explican el 51.62% de la variabilidad, mientras que cuatro componentes permiten representar más del 80%.
+
+# PARTE 6: CLUSTERS (análisis de conglomerados)
+
+**Objetivo**: agrupar a los estados según sus semejanzas en el gasto alimentario, independientemente de su ubicación geográfica.
+
+## Preparar datos
+
+```{r}
+# Estandarizamos las variables (igual que en el PCA) para que ninguna domine por tener números grandes
+datos_esc <- scale(DATA[, vars_alim])
+
+# Ponemos las abreviaturas como nombres de fila: así las gráficas muestran el estado
+rownames(datos_esc) <- DATA$ABR_ENT
+```
+
+## Clustering geografico y dendograma
+
+```{r}
+# Matriz de distancias entre estados (distancia euclidiana)
+distancias <- dist(datos_esc)
+
+# Agrupamiento jerárquico (método de Ward: forma grupos compactos)
+hc <- hclust(distancias, method = "ward.D2")
+
+plot(hc, hang = -1, cex = 0.8,
+     main = "Dendrograma de los estados", xlab = "", sub = "")
+```
+
+## ¿Cuántos clusters? Método del codo
+
+```{r}
+set.seed(123)   # fija el azar para que te salga lo mismo cada vez
+
+codo <- tibble(
+  k = 1:8,
+  dispersion = map_dbl(1:8, ~ kmeans(datos_esc, centers = .x, nstart = 25)$tot.withinss)
+)
+
+ggplot(codo, aes(x = k, y = dispersion)) +
+  geom_line(color = azul_fuerte, linewidth = 1) +
+  geom_point(color = azul_medio, size = 3) +
+  scale_x_continuous(breaks = 1:8) +
+  labs(title = "Método del codo",
+       x = "Número de clusters (k)", y = "Dispersión dentro de los grupos")
+```
+
+## Coeficiente de silueta
+
+```{r}
+library(cluster)   # ya viene con R
+
+silueta <- tibble(
+k = 2:8,
+silueta_media = map_dbl(2:8, function(k) {
+  km <- kmeans(datos_esc, centers = k, nstart = 25)
+  mean(silhouette(km$cluster, distancias)[, 3])
+})
+)
+
+ggplot(silueta, aes(x = k, y = silueta_media)) +
+geom_line(color = azul_fuerte, linewidth = 1) +
+  geom_point(color = azul_medio, size = 3) +
+  scale_x_continuous(breaks = 2:8) +
+  labs(title = "Coeficiente de silueta promedio",
+  x = "Número de clusters (k)", y = "Silueta promedio")
+```
+
+## K-means
+
+```{r}
+k <- 4
+
+set.seed(123)
+km <- kmeans(datos_esc, centers = k, nstart = 25)
+
+# Agregamos el cluster a la data (como factor)
+DATA$cluster <- factor(km$cluster)
+
+# Colores azules para los clusters
+col_cluster <- colorRampPalette(c("#9ECAE1", "#08306B"))(k)
+names(col_cluster) <- levels(DATA$cluster)
+
+# ¿Qué estados quedaron en cada cluster?
+DATA |>
+  group_by(cluster) |>
+  summarise(n = n(), estados = paste(ABR_ENT, collapse = ", "))
+```
+
+## Perfil de cada cluster
+
+```{r}
+perfil <- DATA |>
+  group_by(cluster) |>
+  summarise(across(all_of(vars_alim), mean), .groups = "drop") |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+perfil
+```
+
+```{r}
+perfil |>
+  pivot_longer(-cluster, names_to = "alimento", values_to = "media") |>
+  group_by(alimento) |>
+  mutate(z = (media - mean(media)) / sd(media)) |>   # qué tan por arriba o por abajo del promedio de clusters
+  ggplot(aes(x = cluster, y = alimento, fill = z)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(media, 1)), size = 3) +
+  scale_fill_gradient2(low = azul_fuerte, mid = "white", high = "#B2182B", midpoint = 0,
+                       name = "Respecto al\npromedio") +
+  labs(title = "Perfil de cada cluster", x = "Cluster", y = NULL)
+```
+
+## ¿Los clusters coinciden con las zonas?
+
+```{r}
+table(DATA$ZONA, DATA$cluster)
+```
+
+## Clusters sobre el plano del PCA
+
+```{r}
+scores$cluster <- DATA$cluster
+
+ggplot(scores, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_hline(yintercept = 0, color = "gray80") +
+  geom_vline(xintercept = 0, color = "gray80") +
+  geom_point(size = 3) +
+  geom_text(aes(label = ABR_ENT), vjust = -0.8, size = 3, show.legend = FALSE) +
+  stat_ellipse(linewidth = 0.6) +
+  scale_color_manual(values = col_cluster) +
+  labs(title = "Clusters sobre las dos primeras componentes",
+       x = paste0("PC1 (", v1, "%)"), y = paste0("PC2 (", v2, "%)"))
+```
+
+## Mapa de clusters
+
+```{r}
+if (mapa_disponible) {
+mapa_cluster <- mapa |>
+  left_join(select(DATA, CVE_ENT, cluster), by = "CVE_ENT", suffix = c("", "_nuevo"))
+} else {
+  cat("Mapa no disponible: se requieren los archivos cartograficos y el paquete sf.")
+}
+```
+
+```{r}
+if (mapa_disponible) {
+mapa_cluster <- mapa |>
+  left_join(select(DATA, CVE_ENT, cluster), by = "CVE_ENT")
+
+ggplot(mapa_cluster) +
+  geom_sf(aes(fill = cluster), color = "white", linewidth = 0.2) +
+  scale_fill_manual(values = col_cluster, name = "Cluster") +
+  labs(title = "Clusters de estados según su gasto en alimentos") +
+  theme_void()
+} else {
+  cat("Mapa no disponible: se requieren los archivos cartograficos y el paquete sf.")
+}
+```
+
+**Interpretación:** la ubicación geográfica está relacionada con los patrones de gasto alimentario, pero no los determina completamente. Estados de diferentes regiones pueden presentar estructuras de gasto similares.
+
+# Parte 7. Regresión lineal
+
+## 7.1. Estimación del modelo
+
+Se analiza la relación entre el gasto en alimentos fuera del hogar y el gasto en cereales mediante una regresión lineal simple.
+
+```{r}
+#| label: regresion-lineal
+#| warning: false
+#| message: false
+
+library(ggplot2)
+
+base_reg <- read.csv("DATA.csv")
+
+modelo <- lm(cereales ~ ali_fuera, data = base_reg)
+
+summary(modelo)
+```
+
+## 7.2. Coeficientes e intervalos de confianza
+
+```{r}
+#| label: coeficientes-regresion
+
+coef(modelo)
+confint(modelo, level = 0.95)
+```
+
+## 7.3. Gráfica de regresión lineal
+
+```{r}
+#| label: grafica-regresion
+#| fig-width: 9
+#| fig-height: 5
+#| warning: false
+#| message: false
+
+ggplot(base_reg, aes(x = ali_fuera, y = cereales)) +
+  geom_point(color = "#0F766E", size = 3, alpha = 0.8) +
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = TRUE,
+    color = "#134E4A",
+    fill = "#99D5CF"
+  ) +
+  labs(
+    title = "Relación entre categorías de gasto alimentario",
+    subtitle = "Regresión lineal simple",
+    x = "Gasto en alimentos fuera del hogar (%)",
+    y = "Gasto en cereales (%)",
+    caption = "Elaboración propia"
+  ) +
+  theme_minimal()
+```
+
+## 7.4. Evaluación de los supuestos
+
+```{r}
+#| label: supuestos-regresion
+#| fig-width: 9
+#| fig-height: 7
+
+par(mfrow = c(2, 2))
+plot(modelo)
+par(mfrow = c(1, 1))
+
+shapiro.test(residuals(modelo))
+```
+
+## 7.5. Homogeneidad de la varianza
+
+```{r}
+#| label: heterocedasticidad
+
+if (requireNamespace("lmtest", quietly = TRUE)) {
+  lmtest::bptest(modelo)
+} else {
+  # Breusch-Pagan studentizada (equivalente a la opcion por defecto)
+  auxiliar <- lm(I(residuals(modelo)^2) ~ ali_fuera, data = base_reg)
+  BP <- nobs(auxiliar) * summary(auxiliar)$r.squared
+  print(structure(list(statistic = c(BP = BP), parameter = c(df = 1),
+    p.value = pchisq(BP, 1, lower.tail = FALSE),
+    method = "Breusch-Pagan studentizada", data.name = "modelo"), class = "htest"))
+}
+```
+
+## 7.6. Indicadores del modelo
+
+```{r}
+#| label: indicadores-regresion
+
+resultados <- summary(modelo)
+
+indicadores <- data.frame(
+  Indicador = c(
+    "Observaciones",
+    "Intercepto",
+    "Pendiente",
+    "R cuadrada",
+    "R cuadrada ajustada",
+    "P-valor de la pendiente"
+  ),
+  Valor = c(
+    nobs(modelo),
+    coef(modelo)[1],
+    coef(modelo)[2],
+    resultados$r.squared,
+    resultados$adj.r.squared,
+    resultados$coefficients[2, 4]
+  )
+)
+
+knitr::kable(indicadores, digits = 4)
+```
+
+# Conclusiones generales
+
+::: {style="background-color:#134E4A; color:white; padding:25px; border-radius:12px 12px 0 0;"}
+## Resultados y reflexiones finales
+
+Estructura del gasto alimentario en México
+:::
+
+::: {style="background-color:#E8F3F0; color:#334155; padding:25px; border-radius:0 0 12px 12px; border:1px solid #B5D5CD; line-height:1.8;"}
+A partir del análisis estadístico del gasto alimentario de las 32 entidades federativas de México, se identificó que existen diferencias en la distribución del presupuesto destinado a los alimentos entre las regiones del Norte, Centro y Sur.
+
+El análisis permitió identificar que las carnes, los alimentos fuera del hogar y los cereales son las categorías con mayor participación en el gasto alimentario. También se observaron diferencias en la dispersión de los datos y relaciones positivas y negativas entre las distintas categorías. A través de los intervalos de confianza, las pruebas de hipótesis y el análisis de varianza, se encontró evidencia estadística de diferencias regionales en determinadas categorías alimentarias. Indicando que la estructura del gasto alimentario no es homogénea entre las entidades federativas.
+
+Estas diferencias podrían relacionarse con factores económicos y sociales, como los ingresos, los precios y los hábitos de consumo, aunque se requiere un análisis adicional para comprobarlo.
+
+En conclusión, los métodos estadísticos aplicados permitieron comprender la estructura del gasto alimentario en México e identificar diferencias regionales que podrían contribuir al diseño de políticas públicas.
+
+El análisis de las 32 entidades federativas permitió identificar diferencias regionales en el gasto alimentario, destacando las carnes, los alimentos fuera del hogar y los cereales. Asimismo, la regresión lineal mostró una relación negativa entre el gasto en alimentos fuera del hogar y en cereales, explicando el 35.28 % de la variabilidad de este último. Se propone utilizar errores estándar robustos debido a la heterocedasticidad detectada.
+
+**Declaración del uso de IA:** utilizamos Inteligencia Artificial como herramienta para entender y comprender la elaboración de los códigos; así como para la realización del diseño visual del archivo html.
+
+------------------------------------------------------------------------
+
+**Análisis estadístico · Economía Industrial · UNAM**
+:::
