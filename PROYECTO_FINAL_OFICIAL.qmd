@@ -1,0 +1,4469 @@
+---
+title: "Factores económicos, académicos y sociodemográficos asociados con la depresión estudiantil"
+subtitle: "Un análisis estadístico aplicado"
+author:
+  - "Jacqueline Cruz"
+  - "Jazmin Cruz"
+  - "Gabriela Alvarez"
+profesores:
+  - "Carlos Yebra Montes"
+  - "Areli Vázquez Juárez"
+affiliation: "ENES Unidad León - UNAM"
+asignatura: "Estadística Aplicada"
+semestre: "Quinto semestre"
+lang: es
+editor: source
+format:
+  html:
+    theme: flatly
+    css: estilos.css
+    toc: true
+    toc-title: "Contenido"
+    toc-location: left
+    toc-depth: 1
+    number-sections: false
+    code-fold: true
+    code-summary: "Ver código en R"
+    code-copy: true
+    code-tools: true
+    smooth-scroll: true
+    fig-align: center
+    fig-width: 8
+    fig-height: 5
+    df-print: paged
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{=html}
+<div class="encabezado-institucional">
+  <img src="unam.png" alt="UNAM">
+  <div class="datos-institucionales">
+    <strong>Universidad Nacional Autónoma de México</strong>
+    <span>Escuela Nacional de Estudios Superiores, Unidad León</span>
+    <span>Licenciatura en Economía Industrial</span>
+    <span>Estadística Aplicada · Quinto semestre</span>
+  </div>
+  <img src="enes.png" alt="ENES León">
+</div>
+```
+
+```{=html}
+<div class="datos-profesores">
+  <div class="etiqueta-profesores">PROFESORES</div>
+  <div>Carlos Yebra Montes</div>
+  <div>Areli Vázquez Juárez</div>
+</div>
+
+<div class="ilustracion-portada">
+  <img src="ilustracion.png"
+       alt="Ilustración sobre salud mental estudiantil">
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const portada = document.querySelector("#title-block-header");
+  const encabezado = document.querySelector(".encabezado-institucional");
+  const profesores = document.querySelector(".datos-profesores");
+  const autores = document.querySelector(".quarto-title-meta");
+  const ilustracion = document.querySelector(".ilustracion-portada");
+  const titulo = document.querySelector(".quarto-title");
+
+  if (portada && encabezado) {
+    portada.prepend(encabezado);
+  }
+
+  if (autores && profesores) {
+    autores.appendChild(profesores);
+  } else if (portada && profesores) {
+    portada.appendChild(profesores);
+  }
+
+  if (titulo && ilustracion) {
+    titulo.appendChild(ilustracion);
+  }
+});
+</script>
+```
+
+```{=html}
+<style>
+.bloque-estadistico .panel-tabset > .nav-tabs {gap:.3rem; flex-wrap:wrap; border-bottom:2px solid #A0D8CD;}
+.bloque-estadistico .panel-tabset > .nav-tabs .nav-link {color:#245E59; font-weight:600; white-space:normal;}
+.bloque-estadistico .panel-tabset > .nav-tabs .nav-link.active {color:#245E59; background:#eaf6f3; border-color:#A0D8CD #A0D8CD #eaf6f3;}
+.bloque-estadistico .panel-tabset > .tab-content {padding:1.1rem .8rem; border:1px solid #dce8e5; border-top:0; border-radius:0 0 8px 8px;}
+@media print {.bloque-estadistico .tab-content > .tab-pane {display:block!important; opacity:1!important; visibility:visible!important;} .bloque-estadistico .nav-tabs {display:none!important;}}
+</style>
+```
+
+# Introducción
+
+La depresión estudiantil es una problemática que puede estar relacionada con diferentes características económicas, académicas, sociales y personales.
+
+En esta investigación se analiza una base de datos de 4,464 estudiantes mediante herramientas de estadística descriptiva e inferencial, con la finalidad de identificar diferencias y asociaciones estadísticas, estimar parámetros y cuantificar la incertidumbre.
+
+:::::: indicadores-proyecto
+::: {.indicador .indicador-rojo}
+**4,464**
+
+Estudiantes
+:::
+
+::: {.indicador .indicador-turquesa}
+**8**
+
+Etapas de análisis
+:::
+
+::: {.indicador .indicador-verde}
+**5 %**
+
+Nivel de significancia
+:::
+::::::
+
+## Planteamiento del problema
+
+Los estudiantes se encuentran expuestos a diferentes condiciones económicas, académicas y sociales que pueden estar relacionadas con su bienestar.
+
+Sin embargo, no todas las diferencias observadas entre estudiantes con y sin depresión son necesariamente significativas. Por ello, es necesario aplicar procedimientos estadísticos que permitan evaluar tanto su significancia como su magnitud.
+
+## Pregunta de investigación
+
+::: pregunta-investigacion
+¿Qué características económicas, académicas y sociodemográficas presentan diferencias o asociaciones estadísticamente significativas con la depresión estudiantil?
+:::
+
+## Objetivos
+
+### Objetivo general
+
+Analizar las características económicas, académicas y sociodemográficas asociadas con la depresión estudiantil mediante herramientas de estadística descriptiva e inferencial.
+
+### Objetivos específicos
+
+1.  Describir las características económicas, académicas y sociodemográficas de los estudiantes mediante medidas estadísticas y representaciones gráficas.
+
+2.  Estimar la proporción de estudiantes con depresión mediante los métodos de momentos y máxima verosimilitud.
+
+3.  Evaluar las propiedades estadísticas del estimador de la proporción mediante procedimientos teóricos y simulaciones Monte Carlo.
+
+4.  Construir intervalos de confianza para proporciones, medias y varianzas.
+
+5.  Aplicar pruebas de hipótesis paramétricas y no paramétricas para identificar diferencias entre estudiantes con y sin depresión.
+
+6.  Analizar la asociación entre las variables cualitativas y la depresión estudiantil mediante pruebas de independencia y medidas de asociación.
+
+7.  Evaluar las diferencias en los gastos personales y el promedio académico según el estrato socioeconómico y la situación sentimental mediante análisis de varianza y comparaciones múltiples.
+
+## Justificación
+
+Desde la perspectiva de la Economía Industrial, resulta relevante estudiar las características económicas y académicas de los estudiantes, así como su relación con el bienestar y la formación del capital humano.
+
+Esta investigación permite integrar los conocimientos adquiridos durante el curso de Estadística Aplicada en un problema concreto, considerando la interpretación de los resultados, los supuestos estadísticos y las limitaciones de los métodos utilizados.
+
+## Hipótesis de investigación
+
+::: hipotesis-nula
+**Hipótesis nula general (**$H_0$)
+
+No existen diferencias ni asociaciones estadísticamente significativas entre las características económicas, académicas y sociodemográficas analizadas y la depresión estudiantil.
+:::
+
+::: hipotesis-alternativa
+**Hipótesis alternativa general (**$H_1$)
+
+Al menos una de las características económicas, académicas o sociodemográficas analizadas presenta diferencias o asociaciones estadísticamente significativas con la depresión estudiantil.
+:::
+
+Para cada procedimiento estadístico se establecerán hipótesis específicas, considerando la naturaleza de las variables y los parámetros analizados.
+
+# Metodología
+
+::::::: ficha-metodologica
+::: {.ficha .ficha-roja}
+**Enfoque**
+
+Cuantitativo
+:::
+
+::: {.ficha .ficha-rosa}
+**Diseño**
+
+No experimental
+:::
+
+::: {.ficha .ficha-verde}
+**Temporalidad**
+
+Transversal
+:::
+
+::: {.ficha .ficha-turquesa}
+**Alcance**
+
+Descriptivo y asociativo
+:::
+:::::::
+
+## Fuente de información
+
+Se utiliza la base de datos secundaria *Student Depression Detection Dataset*, disponible en Kaggle, integrada por 4,464 observaciones.
+
+El procesamiento de la información se realiza mediante el lenguaje de programación R y el sistema de documentación reproducible Quarto.
+
+## Ruta metodológica
+
+Cada bloque presenta tres pestañas: resultados y procedimiento reproducible en R, fundamentos y metodología, e interpretación. Las pestañas permiten consultar el desarrollo completo sin recorrer todas las secciones simultáneamente.
+
+::: ruta-metodologica
+1.  Verificación y preparación de los datos.
+2.  Estadística descriptiva.
+3.  Distribuciones de probabilidad y estimación puntual.
+4.  Propiedades de los estimadores y simulación Monte Carlo.
+5.  Método pivotal e intervalos de confianza.
+6.  Pruebas de hipótesis paramétricas y no paramétricas.
+7.  Análisis de varianza y comparaciones múltiples.
+8.  Síntesis, conclusiones y exportación de resultados.
+:::
+
+## Criterios estadísticos
+
+Para las pruebas de hipótesis se establece un nivel de significancia de $\alpha=0.05$. Cuando corresponde, se aplican ajustes por comparaciones múltiples.
+
+::: nota-metodologica
+**Alcance de los resultados**
+
+Los resultados se interpretan en términos de diferencias y asociaciones estadísticas, sin establecer relaciones de causalidad.
+:::
+
+## Verificación y preparación de la base
+
+Antes de iniciar el análisis estadístico, se verifica la estructura y consistencia de la base de datos.
+
+::: procesos-datos
+- Importación y revisión de la estructura.
+- Identificación de valores faltantes y duplicados.
+- Verificación de las categorías de depresión.
+- Codificación y transformación de variables.
+- Comprobación de la base preparada.
+:::
+
+### Transformación de variables
+
+| Variable original  | Variable generada | Transformación       |
+|--------------------|-------------------|----------------------|
+| Depression         | Depression_num    | 1 = Sí, 0 = No       |
+| Cost_without_study | Gastos_miles      | División entre 1,000 |
+
+Las variables de tipo carácter se convierten en factores para facilitar su análisis estadístico.
+
+### Procedimiento en R
+
+```{r}
+#| output: false
+# 0. Importación y verificación de la base
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+# Importar base original
+data <- read_csv(
+  "Student_Depression_Dataset.csv",
+  show_col_types = FALSE
+)
+
+# Conservar una copia original
+data_original <- data
+
+# Dimensiones y estructura
+dim(data)
+str(data)
+
+# Valores faltantes y duplicados
+colSums(is.na(data))
+sum(duplicated(data))
+
+# Resumen estadístico
+summary(data)
+
+# Verificar categorías de depresión
+table(data$Depression, useNA = "ifany")
+
+# Verificar que la codificación sea válida
+stopifnot(all(na.omit(data$Depression) %in% c("Yes", "No")))
+
+# Preparar variables para el análisis
+data <- data %>%
+  mutate(
+    Depression_num = ifelse(Depression == "Yes", 1, 0),
+    Gastos_miles = Cost_without_study / 1000,
+    across(where(is.character), as.factor)
+  )
+
+# Verificar la codificación
+table(data$Depression, data$Depression_num)
+
+# Proporción de estudiantes con depresión
+mean(data$Depression_num, na.rm = TRUE)
+
+# Dimensiones de la base preparada
+dim(data)
+```
+
+### Resultados de la verificación
+
+```{r}
+#| echo: false
+knitr::kable(data.frame(
+  Indicador = c("Observaciones", "Variables originales", "Variables preparadas", "Valores faltantes", "Registros duplicados", "Con depresión", "Sin depresión"),
+  Resultado = c(nrow(data), ncol(data_original), ncol(data), sum(is.na(data_original)), sum(duplicated(data_original)),
+    sprintf("%d (%.2f %%)", sum(data$Depression_num == 1), 100 * mean(data$Depression_num)),
+    sprintf("%d (%.2f %%)", sum(data$Depression_num == 0), 100 * mean(data$Depression_num == 0)))
+))
+```
+
+# Bloque 1. Estadística descriptiva y análisis exploratorio {.bloque-estadistico .bloque-1}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+# ============================================================
+# BLOQUE 1. ESTADÍSTICA DESCRIPTIVA Y ANÁLISIS EXPLORATORIO
+# ============================================================
+
+
+# Organizar gráficas sin paquetes adicionales
+mostrar_panel <- function(..., columnas = 2) {
+  graficas <- list(...)
+  filas <- ceiling(length(graficas) / columnas)
+  grid::grid.newpage()
+  grid::pushViewport(grid::viewport(layout = grid::grid.layout(filas, columnas)))
+  for (i in seq_along(graficas)) {
+    print(graficas[[i]], newpage = FALSE, vp = grid::viewport(
+      layout.pos.row = (i - 1) %/% columnas + 1,
+      layout.pos.col = (i - 1) %% columnas + 1))
+  }
+  grid::popViewport()
+}
+
+# 1.1 Configuración de gráficas - Fresh Research
+
+paleta_fresh <- c(
+  "#D33243",
+  "#E07C8E",
+  "#A9BF53",
+  "#718804",
+  "#3B9890",
+  "#A0D8CD"
+)
+
+colores_dep <- c(
+  "No" = "#3B9890",
+  "Yes" = "#D33243"
+)
+
+tema_proyecto <- theme_minimal(base_size = 13) +
+  theme(
+    text = element_text(
+      family = "sans",
+      color = "#292832"
+    ),
+    plot.title = element_text(
+      face = "bold",
+      size = 16,
+      color = "#292832",
+      margin = margin(b = 12)
+    ),
+    plot.subtitle = element_text(
+      color = "#777777",
+      size = 11
+    ),
+    plot.caption = element_text(
+      color = "#888888",
+      size = 9,
+      hjust = 0
+    ),
+    plot.background = element_rect(
+      fill = "#FFFFFF",
+      color = NA
+    ),
+    panel.background = element_rect(
+      fill = "#FFFFFF",
+      color = NA
+    ),
+    panel.grid.major = element_line(
+      color = "#EEEEEE"
+    ),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold"),
+    strip.background = element_rect(
+      fill = "#F5F5F5",
+      color = NA
+    ),
+    strip.text = element_text(
+      face = "bold",
+      color = "#292832"
+    ),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+
+theme_set(tema_proyecto)
+
+options(
+  ggplot2.discrete.colour = paleta_fresh,
+  ggplot2.discrete.fill = paleta_fresh
+)
+
+
+# 1.2 Función de estadística descriptiva
+
+descriptivos <- function(x) {
+  data.frame(
+    n = sum(!is.na(x)),
+    Media = mean(x, na.rm = TRUE),
+    Mediana = median(x, na.rm = TRUE),
+    Varianza = var(x, na.rm = TRUE),
+    DE = sd(x, na.rm = TRUE),
+    Minimo = min(x, na.rm = TRUE),
+    Q1 = quantile(x, 0.25, na.rm = TRUE),
+    Q3 = quantile(x, 0.75, na.rm = TRUE),
+    Maximo = max(x, na.rm = TRUE),
+    RIC = IQR(x, na.rm = TRUE),
+    row.names = NULL
+  )
+}
+
+
+# 1.3 Estadística descriptiva general
+
+variables_cuantitativas <- c(
+  "Age",
+  "Current_semester",
+  "CGPA",
+  "Cost_without_study"
+)
+
+tabla_descriptiva <- bind_rows(
+  lapply(variables_cuantitativas, function(v) {
+    cbind(
+      Variable = v,
+      descriptivos(data[[v]])
+    )
+  })
+)
+
+tabla_descriptiva <- tabla_descriptiva %>%
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+knitr::kable(
+  tabla_descriptiva,
+  caption = "Estadística descriptiva general"
+)
+
+
+# 1.4 Frecuencias de variables cualitativas
+
+variables_cualitativas <- c(
+  "Gender",
+  "Family_background",
+  "Relationship_status",
+  "Marital_status",
+  "Living_style",
+  "friend_circle",
+  "Health_condition",
+  "Home_division",
+  "Depression"
+)
+
+tabla_frecuencias <- bind_rows(
+  lapply(variables_cualitativas, function(v) {
+    
+    data %>%
+      group_by(Categoria = .data[[v]]) %>%
+      summarise(
+        Frecuencia = n(),
+        .groups = "drop"
+      ) %>%
+      mutate(
+        Variable = v,
+        Categoria = as.character(Categoria),
+        Frecuencia_relativa = Frecuencia / sum(Frecuencia),
+        Porcentaje = 100 * Frecuencia_relativa
+      ) %>%
+      select(
+        Variable, Categoria, Frecuencia,
+        Frecuencia_relativa, Porcentaje
+      )
+  })
+)
+
+# knitr::kable(
+#   tabla_frecuencias,
+#   digits = 4,
+#   caption = "Frecuencias de variables cualitativas"
+# )
+
+
+# 1.5 Comparación descriptiva por depresión
+
+tabla_comparacion <- bind_rows(
+  lapply(variables_cuantitativas, function(v) {
+    
+    data %>%
+      group_by(Depression) %>%
+      summarise(
+        n = n(),
+        Media = mean(.data[[v]]),
+        Mediana = median(.data[[v]]),
+        DE = sd(.data[[v]]),
+        RIC = IQR(.data[[v]]),
+        .groups = "drop"
+      ) %>%
+      mutate(Variable = v) %>%
+      select(Variable, everything())
+  })
+)
+
+knitr::kable(
+  tabla_comparacion,
+  digits = 3,
+  caption = "Comparación entre estudiantes con y sin depresión"
+)
+
+
+# 1.6 Proporción de depresión por categorías
+
+variables_grupos <- setdiff(
+  variables_cualitativas,
+  "Depression"
+)
+
+tabla_proporciones <- bind_rows(
+  lapply(variables_grupos, function(v) {
+    
+    data %>%
+      group_by(Categoria = .data[[v]]) %>%
+      summarise(
+        Total = n(),
+        Con_depresion = sum(Depression_num),
+        Sin_depresion = sum(Depression_num == 0),
+        Proporcion = mean(Depression_num),
+        Porcentaje = 100 * Proporcion,
+        .groups = "drop"
+      ) %>%
+      mutate(
+        Variable = v,
+        Categoria = as.character(Categoria)
+      ) %>%
+      select(Variable, everything())
+  })
+)
+
+knitr::kable(
+  tabla_proporciones,
+  digits = 3,
+  caption = "Proporción de depresión por categorías"
+)
+
+
+# ============================================================
+# 1.7 GRÁFICAS EXPLORATORIAS
+# ============================================================
+
+# Gráfica 1. Distribución general de la depresión
+
+grafica_depresion <- data %>%
+  count(Depression) %>%
+  mutate(Porcentaje = n / sum(n) * 100) %>%
+  ggplot(aes(x = Depression, y = Porcentaje,
+             fill = Depression)) +
+  geom_col(width = 0.55) +
+  geom_text(
+    aes(label = sprintf("%.2f%%", Porcentaje)),
+    vjust = -0.5
+  ) +
+  scale_fill_manual(values = colores_dep) +
+  scale_x_discrete(
+    labels = c("No" = "Sin depresión",
+               "Yes" = "Con depresión")
+  ) +
+  scale_y_continuous(limits = c(0, 85)) +
+  labs(
+    title = "Distribución de la depresión estudiantil",
+    x = NULL,
+    y = "Porcentaje de estudiantes",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(legend.position = "none")
+
+# print(grafica_depresion)
+
+
+# Gráfica 2. Histogramas de variables cuantitativas
+
+datos_histogramas <- data %>%
+  select(Age, Current_semester, CGPA, Gastos_miles) %>%
+  tidyr::pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Valor"
+  ) %>%
+  mutate(
+    Variable = dplyr::recode(
+      Variable,
+      Age = "Edad (años)",
+      Current_semester = "Semestre",
+      CGPA = "Promedio académico",
+      Gastos_miles = "Gastos (miles de u.m.)"
+    )
+  )
+
+grafica_histogramas <- ggplot(
+  datos_histogramas,
+  aes(x = Valor)
+) +
+  geom_histogram(
+    bins = 20,
+    fill = "#258D86",
+    color = "white"
+  ) +
+  facet_wrap(~ Variable, scales = "free") +
+  labs(
+    title = "Distribución de variables cuantitativas",
+    x = NULL,
+    y = "Frecuencia",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto
+
+print(grafica_histogramas)
+
+
+# Gráfica 3. Gastos según depresión
+
+grafica_gastos <- ggplot(
+  data,
+  aes(x = Depression, y = Gastos_miles,
+      fill = Depression)
+) +
+  geom_boxplot(width = 0.5, alpha = 0.8) +
+  scale_fill_manual(values = colores_dep) +
+  scale_x_discrete(
+    labels = c("No" = "Sin depresión",
+               "Yes" = "Con depresión")
+  ) +
+  labs(
+    title = "Gastos personales según depresión",
+    x = NULL,
+    y = "Gastos (miles de unidades monetarias)",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(legend.position = "none")
+
+# print(grafica_gastos)
+
+
+# Gráfica 4. Rendimiento académico según depresión
+
+grafica_cgpa <- ggplot(
+  data,
+  aes(x = Depression, y = CGPA,
+      fill = Depression)
+) +
+  geom_boxplot(width = 0.5, alpha = 0.8) +
+  scale_fill_manual(values = colores_dep) +
+  scale_x_discrete(
+    labels = c("No" = "Sin depresión",
+               "Yes" = "Con depresión")
+  ) +
+  labs(
+    title = "Rendimiento académico según depresión",
+    x = NULL,
+    y = "Promedio académico (CGPA)",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(legend.position = "none")
+
+mostrar_panel(grafica_gastos, grafica_cgpa)
+
+
+# Gráfica 5. Depresión por género, estrato y amigos
+
+datos_grupos <- tabla_proporciones %>%
+  filter(
+    Variable %in% c(
+      "Gender",
+      "Family_background",
+      "friend_circle"
+    )
+  ) %>%
+  mutate(
+    Variable = dplyr::recode(
+      Variable,
+      Gender = "Género",
+      Family_background = "Estrato socioeconómico",
+      friend_circle = "Círculo de amigos"
+    ),
+    Categoria = dplyr::recode(
+      Categoria,
+      "Female" = "Mujeres",
+      "Male" = "Hombres",
+      "Lower Middle class" = "Media baja",
+      "Middle class" = "Media",
+      "Rich class" = "Alta",
+      "Yes" = "Con amigos",
+      "No" = "Sin amigos"
+    )
+  )
+
+grafica_grupos <- ggplot(
+  datos_grupos,
+  aes(x = Categoria, y = Porcentaje)
+) +
+  geom_col(fill = "#C65D7B", width = 0.6) +
+  geom_text(
+    aes(label = sprintf("%.2f%%", Porcentaje)),
+    vjust = -0.5,
+    size = 3.5
+  ) +
+  facet_wrap(~ Variable, scales = "free_x") +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Proporción de depresión por características",
+    x = NULL,
+    y = "Estudiantes con depresión (%)",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    axis.text.x = element_text(angle = 25, hjust = 1)
+  )
+
+print(grafica_grupos)
+
+```
+
+## Fundamentos y metodología
+### Objetivo del análisis
+
+Caracterizar a los estudiantes mediante estadística descriptiva e identificar diferencias entre quienes presentan depresión y quienes no.
+
+## Interpretación de resultados
+::: interpretacion
+El **26.90 %** de los 4,464 estudiantes presenta depresión. Este grupo registra menor rendimiento académico y gastos personales ligeramente superiores.
+
+La proporción de depresión es mayor en estudiantes:
+
+- Del estrato medio bajo: 30.58 %, frente al 17.59 % del estrato alto.
+- Sin círculo de amigos: 34.27 %, frente al 24.04 % de quienes sí tienen.
+
+Las diferencias por género son reducidas. Estos hallazgos serán evaluados mediante inferencia estadística.
+:::
+
+:::
+
+# Bloque 2. Distribuciones de probabilidad y métodos de estimación {.bloque-estadistico .bloque-2}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+# ============================================================
+# BLOQUE 2. DISTRIBUCIONES DE PROBABILIDAD Y ESTIMACIÓN
+# ============================================================
+
+# 2.1 Datos de la variable Bernoulli
+
+n <- nrow(data)
+
+x <- data$Depression_num
+
+casos <- sum(x)
+
+no_casos <- n - casos
+
+
+# 2.2 Método de momentos
+
+p_MM <- mean(x)
+
+
+# 2.3 Método de máxima verosimilitud
+
+p_MV <- casos / n
+
+
+# Función de log-verosimilitud
+
+log_verosimilitud <- function(p) {
+  casos * log(p) +
+    no_casos * log(1 - p)
+}
+
+
+# Comprobación numérica del máximo
+
+estimacion_numerica <- optimize(
+  f = log_verosimilitud,
+  interval = c(0.000001, 0.999999),
+  maximum = TRUE
+)
+
+p_MV_numerico <- estimacion_numerica$maximum
+
+
+# Segunda derivada evaluada en el estimador
+
+segunda_derivada <- -casos / p_MV^2 -
+  no_casos / (1 - p_MV)^2
+
+
+# 2.4 Propiedades de la distribución Bernoulli
+# evaluadas en la proporción estimada
+
+esperanza_Bernoulli <- p_MV
+
+varianza_Bernoulli <- p_MV * (1 - p_MV)
+
+
+# 2.5 Propiedades de la distribución binomial
+
+esperanza_Binomial <- n * p_MV
+
+varianza_Binomial <- n * p_MV * (1 - p_MV)
+
+DE_Binomial <- sqrt(varianza_Binomial)
+
+
+# 2.6 Tabla de resultados
+
+tabla_estimacion <- data.frame(
+  Indicador = c(
+    "Tamaño de muestra",
+    "Estudiantes con depresión",
+    "Estudiantes sin depresión",
+    "Estimación por momentos",
+    "Estimación por máxima verosimilitud",
+    "Máxima verosimilitud numérica",
+    "Segunda derivada",
+    "Esperanza Bernoulli estimada",
+    "Varianza Bernoulli estimada",
+    "Esperanza binomial estimada",
+    "Varianza binomial estimada",
+    "Desviación estándar binomial estimada"
+  ),
+  Resultado = c(
+    n,
+    casos,
+    no_casos,
+    p_MM,
+    p_MV,
+    p_MV_numerico,
+    segunda_derivada,
+    esperanza_Bernoulli,
+    varianza_Bernoulli,
+    esperanza_Binomial,
+    varianza_Binomial,
+    DE_Binomial
+  )
+)
+
+knitr::kable(
+  tabla_estimacion,
+  digits = 6,
+  caption = "Distribuciones de probabilidad y estimación puntual"
+)
+
+
+# 2.7 Gráfica de la función de log-verosimilitud
+
+datos_verosimilitud <- data.frame(
+  p = seq(0.05, 0.60, length.out = 2000)
+)
+
+datos_verosimilitud$Log_verosimilitud <-
+  log_verosimilitud(datos_verosimilitud$p)
+
+grafica_verosimilitud <- ggplot(
+  datos_verosimilitud,
+  aes(x = p, y = Log_verosimilitud)
+) +
+  geom_line(
+    color = "#258D86",
+    linewidth = 1.2
+  ) +
+  geom_vline(
+    xintercept = p_MV,
+    linetype = "dashed",
+    color = "#C65D7B"
+  ) +
+  annotate(
+    "point",
+    x = p_MV,
+    y = log_verosimilitud(p_MV),
+    color = "#C65D7B",
+    size = 3
+  ) +
+  annotate(
+    "label",
+    x = p_MV + 0.08,
+    y = log_verosimilitud(p_MV) - 70,
+    label = paste0(
+      "Máximo en p = ",
+      round(p_MV, 4)
+    ),
+    color = "#C65D7B"
+  ) +
+  labs(
+    title = "Función de log-verosimilitud",
+    subtitle = "Estimación de la proporción de depresión",
+    x = "Parámetro p",
+    y = "Log-verosimilitud",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto
+
+# print(grafica_verosimilitud)
+
+
+# 2.8 Distribución binomial bajo el modelo ajustado
+
+valores_binomial <- seq(
+  floor(esperanza_Binomial - 4 * DE_Binomial),
+  ceiling(esperanza_Binomial + 4 * DE_Binomial)
+)
+
+datos_binomial <- data.frame(
+  Casos = valores_binomial,
+  Probabilidad = dbinom(
+    valores_binomial,
+    size = n,
+    prob = p_MV
+  )
+)
+
+grafica_binomial <- ggplot(
+  datos_binomial,
+  aes(x = Casos, y = Probabilidad)
+) +
+  geom_col(
+    fill = "#258D86",
+    width = 1
+  ) +
+  geom_vline(
+    xintercept = casos,
+    color = "#C65D7B",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribución binomial ajustada",
+    subtitle = paste0(
+      "n = ", n,
+      " | p estimada = ", round(p_MV, 4)
+    ),
+    x = "Número de estudiantes con depresión",
+    y = "Probabilidad",
+    caption = "Distribución teórica bajo el modelo Bernoulli independiente"
+  ) +
+  tema_proyecto
+
+mostrar_panel(grafica_verosimilitud, grafica_binomial)
+
+```
+
+## Fundamentos y metodología
+### 2.1. Distribuciones de probabilidad
+
+La depresión se representa mediante una variable binaria: $X_i=1$ si el estudiante presenta depresión y $X_i=0$ en caso contrario.
+
+#### Distribución Bernoulli y binomial
+
+| Propiedad          | Bernoulli              | Binomial                |
+|--------------------|------------------------|-------------------------|
+| Unidad de análisis | Un estudiante          | Conjunto de estudiantes |
+| Distribución       | $X_i\sim Bernoulli(p)$ | $S\sim Binomial(n,p)$   |
+| Esperanza          | $p$                    | $np$                    |
+| Varianza           | $p(1-p)$               | $np(1-p)$               |
+
+Sus funciones de probabilidad son:
+
+$$
+P(X=x)=p^x(1-p)^{1-x}
+$$
+
+$$
+P(S=s)=\binom{n}{s}p^s(1-p)^{n-s}
+$$
+
+El modelo supone independencia entre observaciones y una probabilidad común de depresión.
+
+### 2.2. Método de momentos
+
+Igualamos el momento poblacional con el muestral:
+
+$$
+E(X)=p=\bar{X}
+$$
+
+Por lo tanto:
+
+$$
+\boxed{\hat{p}_{MM}=\frac{1201}{4464}=0.269041}
+$$
+
+### 2.3. Máxima verosimilitud
+
+La función de verosimilitud es:
+
+$$
+L(p)=p^{1201}(1-p)^{3263}
+$$
+
+Aplicando logaritmos:
+
+$$
+\ell(p)=1201\ln(p)+3263\ln(1-p)
+$$
+
+Derivamos e igualamos a cero:
+
+$$
+\ell'(p)=\frac{1201}{p}-\frac{3263}{1-p}=0
+$$
+
+Despejando:
+
+$$
+1201(1-p)=3263p
+$$
+
+$$
+\boxed{\hat{p}_{MV}=\frac{1201}{4464}=0.269041}
+$$
+
+La segunda derivada confirma el máximo:
+
+$$
+\ell''(p)=-\frac{1201}{p^2}-\frac{3263}{(1-p)^2}<0
+$$
+
+## Interpretación de resultados
+::: interpretacion
+Ambos métodos estiman una proporción de depresión del **26.90 %**. La log-verosimilitud alcanza su máximo en $p=0.269041$ y la distribución binomial se concentra alrededor de 1,201 estudiantes, con desviación estándar de 29.63. El tamaño muestral permite la aproximación normal bajo los supuestos del modelo.
+:::
+
+:::
+
+# Bloque 3. Propiedades de los estimadores y simulación Monte Carlo {.bloque-estadistico .bloque-3}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+# ============================================================
+# BLOQUE 3. PROPIEDADES DE LOS ESTIMADORES
+# ============================================================
+
+# 3.1 Parámetro de referencia
+
+p_ref <- p_MV
+
+n_original <- nrow(data)
+
+
+# 3.2 Propiedades teóricas del estimador
+
+sesgo_teorico <- 0
+
+varianza_teorica <- p_ref * (1 - p_ref) / n_original
+
+error_estandar <- sqrt(varianza_teorica)
+
+informacion_fisher <- n_original / (p_ref * (1 - p_ref))
+
+cota_CR <- 1 / informacion_fisher
+
+eficiencia_teorica <- cota_CR / varianza_teorica
+
+ECM_teorico <- varianza_teorica + sesgo_teorico^2
+
+
+# 3.3 Tabla de propiedades teóricas
+
+tabla_propiedades <- data.frame(
+  Indicador = c(
+    "Proporción estimada",
+    "Esperanza del estimador (estimada)",
+    "Sesgo teórico",
+    "Varianza teórica (estimada)",
+    "Error estándar estimado",
+    "Información de Fisher (estimada)",
+    "Cota de Cramér-Rao (estimada)",
+    "Eficiencia teórica",
+    "ECM teórico (estimado)"
+  ),
+  Resultado = c(
+    p_ref,
+    p_ref,
+    sesgo_teorico,
+    varianza_teorica,
+    error_estandar,
+    informacion_fisher,
+    cota_CR,
+    eficiencia_teorica,
+    ECM_teorico
+  )
+)
+
+knitr::kable(
+  tabla_propiedades,
+  digits = 8,
+  caption = "Propiedades teóricas del estimador"
+)
+
+
+# ============================================================
+# 3.4 SIMULACIÓN MONTE CARLO
+# ============================================================
+
+# Semilla para garantizar reproducibilidad
+
+set.seed(123)
+
+# Número de repeticiones
+
+B <- 10000
+
+# Tamaños de muestra
+
+tamanos <- c(30, 100, 500, 1000, 4464)
+
+
+# Función de simulación
+
+simular_estimador <- function(n_muestra) {
+  
+  estimaciones <- rbinom(
+    n = B,
+    size = n_muestra,
+    prob = p_ref
+  ) / n_muestra
+  
+  data.frame(
+    Tamano_muestra = n_muestra,
+    Repeticion = seq_len(B),
+    Estimacion = estimaciones
+  )
+}
+
+
+# Generar simulaciones
+
+simulaciones <- bind_rows(
+  lapply(tamanos, simular_estimador)
+)
+
+
+# 3.5 Evaluar propiedades empíricas
+
+tabla_montecarlo <- simulaciones %>%
+  group_by(Tamano_muestra) %>%
+  summarise(
+    Media_estimada = mean(Estimacion),
+    
+    Sesgo_empirico = mean(Estimacion) - p_ref,
+    
+    Varianza_empirica = var(Estimacion),
+    
+    Varianza_teorica =
+      p_ref * (1 - p_ref) / first(Tamano_muestra),
+    
+    ECM_empirico =
+      mean((Estimacion - p_ref)^2),
+    
+    ECM_teorico = Varianza_teorica,
+    
+    Eficiencia_empirica =
+      Varianza_teorica / Varianza_empirica,
+    
+    .groups = "drop"
+  )
+
+knitr::kable(
+  tabla_montecarlo,
+  digits = 8,
+  caption = "Resultados de la simulación Monte Carlo"
+)
+
+
+# ============================================================
+# 3.6 GRÁFICAS
+# ============================================================
+
+# Gráfica 1. Distribución de los estimadores
+
+grafica_estimadores <- ggplot(
+  simulaciones,
+  aes(x = Estimacion)
+) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 40,
+    fill = "#258D86",
+    color = "white"
+  ) +
+  geom_vline(
+    xintercept = p_ref,
+    color = "#C65D7B",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  facet_wrap(
+    ~ Tamano_muestra,
+    labeller = label_both
+  ) +
+  labs(
+    title = "Distribución muestral del estimador",
+    subtitle = "10,000 repeticiones por tamaño de muestra",
+    x = "Proporción estimada",
+    y = "Densidad",
+    caption = "Fuente: simulación Monte Carlo"
+  ) +
+  tema_proyecto
+
+print(grafica_estimadores)
+
+
+# Gráfica 2. Consistencia del estimador
+
+grafica_consistencia <- ggplot(
+  simulaciones,
+  aes(
+    x = factor(Tamano_muestra),
+    y = Estimacion
+  )
+) +
+  geom_boxplot(
+    fill = "#258D86",
+    alpha = 0.7,
+    outlier.alpha = 0.2
+  ) +
+  geom_hline(
+    yintercept = p_ref,
+    color = "#C65D7B",
+    linetype = "dashed",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Consistencia del estimador",
+    subtitle = "Comportamiento según el tamaño de muestra",
+    x = "Tamaño de muestra",
+    y = "Proporción estimada",
+    caption = "Fuente: simulación Monte Carlo"
+  ) +
+  tema_proyecto
+
+print(grafica_consistencia)
+
+
+# Gráfica 3. Varianza teórica y empírica
+
+datos_varianza <- tabla_montecarlo %>%
+  select(
+    Tamano_muestra,
+    Varianza_empirica,
+    Varianza_teorica
+  ) %>%
+  tidyr::pivot_longer(
+    cols = -Tamano_muestra,
+    names_to = "Tipo",
+    values_to = "Varianza"
+  ) %>%
+  mutate(
+    Tipo = recode(
+      Tipo,
+      Varianza_empirica = "Empírica",
+      Varianza_teorica = "Teórica"
+    )
+  )
+
+grafica_varianza <- ggplot(
+  datos_varianza,
+  aes(
+    x = Tamano_muestra,
+    y = Varianza,
+    color = Tipo,
+    linetype = Tipo
+  )
+) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_x_log10(breaks = tamanos) +
+  scale_y_log10() +
+  scale_color_manual(
+    values = c(
+      "Empírica" = "#258D86",
+      "Teórica" = "#C65D7B"
+    )
+  ) +
+  labs(
+    title = "Varianza teórica y empírica del estimador",
+    x = "Tamaño de muestra (escala logarítmica)",
+    y = "Varianza (escala logarítmica)",
+    color = "Varianza",
+    linetype = "Varianza",
+    caption = "Fuente: simulación Monte Carlo"
+  ) +
+  tema_proyecto
+
+print(grafica_varianza)
+
+
+# Gráfica 4. Error cuadrático medio
+
+datos_ECM <- tabla_montecarlo %>%
+  select(
+    Tamano_muestra,
+    ECM_empirico,
+    ECM_teorico
+  ) %>%
+  tidyr::pivot_longer(
+    cols = -Tamano_muestra,
+    names_to = "Tipo",
+    values_to = "ECM"
+  ) %>%
+  mutate(
+    Tipo = recode(
+      Tipo,
+      ECM_empirico = "Empírico",
+      ECM_teorico = "Teórico"
+    )
+  )
+
+grafica_ECM <- ggplot(
+  datos_ECM,
+  aes(
+    x = Tamano_muestra,
+    y = ECM,
+    color = Tipo,
+    linetype = Tipo
+  )
+) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  scale_x_log10(breaks = tamanos) +
+  scale_y_log10() +
+  scale_color_manual(
+    values = c(
+      "Empírico" = "#258D86",
+      "Teórico" = "#C65D7B"
+    )
+  ) +
+  labs(
+    title = "Error cuadrático medio del estimador",
+    x = "Tamaño de muestra (escala logarítmica)",
+    y = "ECM (escala logarítmica)",
+    color = "ECM",
+    linetype = "ECM",
+    caption = "Fuente: simulación Monte Carlo"
+  ) +
+  tema_proyecto
+
+print(grafica_ECM)
+
+```
+
+## Fundamentos y metodología
+Una vez obtenido el estimador de la proporción de estudiantes con depresión mediante los métodos de momentos y máxima verosimilitud, se procede a analizar sus propiedades estadísticas.
+
+El estimador obtenido es:
+
+$$
+\hat{p}=\bar{X}=\frac{1}{n}\sum_{i=1}^{n}X_i
+$$
+
+Bajo el supuesto de que las observaciones son independientes e idénticamente distribuidas:
+
+$$
+X_i\sim\operatorname{Bernoulli}(p)
+$$
+
+### 3.1. Insesgamiento
+
+La esperanza del estimador coincide con el parámetro poblacional:
+
+$$
+E(\hat{p})=\frac{1}{n}\sum_{i=1}^{n}E(X_i)=\frac{np}{n}=p
+$$
+
+$$
+\boxed{\operatorname{Sesgo}(\hat{p})=E(\hat{p})-p=0}
+$$
+
+### 3.2. Varianza del estimador
+
+Bajo el supuesto de independencia:
+
+$$
+\operatorname{Var}(\hat{p})=\frac{np(1-p)}{n^2}
+$$
+
+$$
+\boxed{\operatorname{Var}(\hat{p})=\frac{p(1-p)}{n}}
+$$
+
+El error estándar es:
+
+$$
+EE(\hat{p})=\sqrt{\frac{p(1-p)}{n}}
+$$
+
+### 3.3. Consistencia
+
+Mediante la desigualdad de Chebyshev:
+
+$$
+P(|\hat{p}-p|\geq\varepsilon)
+\leq\frac{p(1-p)}{n\varepsilon^2}
+\xrightarrow{n\to\infty}0
+$$
+
+Por lo tanto:
+
+$$
+\boxed{\hat{p}\xrightarrow{P}p}
+$$
+
+### 3.4. Eficiencia
+
+La información de Fisher es:
+
+$$
+I_n(p)=\frac{n}{p(1-p)}
+$$
+
+El estimador alcanza la cota inferior de Cramér-Rao:
+
+$$
+\boxed{\operatorname{Var}(\hat{p})=\frac{1}{I_n(p)}=\frac{p(1-p)}{n}}
+$$
+
+Por tanto, es eficiente entre los estimadores insesgados bajo los supuestos del modelo.
+
+### 3.5. Error cuadrático medio
+
+$$
+ECM(\hat{p})=\operatorname{Var}(\hat{p})+
+[\operatorname{Sesgo}(\hat{p})]^2
+$$
+
+Como el sesgo es cero:
+
+$$
+\boxed{ECM(\hat{p})=\frac{p(1-p)}{n}}
+$$
+
+### 3.6. Simulación Monte Carlo
+
+| Parámetro | Especificación |
+|----|----|
+| Proporción de referencia | $p_0=1201/4464$ |
+| Tamaños de muestra | 30, 100, 500, 1000 y 4464 |
+| Repeticiones por tamaño | 10,000 |
+| Indicadores | Media, sesgo, varianza, ECM y eficiencia relativa |
+
+La simulación permite evaluar las propiedades del estimador conforme aumenta el tamaño de muestra. La proporción observada se utiliza como referencia, no como parámetro poblacional conocido.
+
+## Interpretación de resultados
+| Propiedad | Resultado de la simulación |
+|---|---|
+| Insesgamiento | Sesgos empíricos cercanos a cero. |
+| Consistencia | Varianza teórica de 0.00655527 a 0.00004405. |
+| Eficiencia | Coincidencia teórica con la cota de Cramér-Rao; eficiencia empírica cercana a uno. |
+| Error cuadrático medio | ECM empírico de 0.00646109 a 0.00004489. |
+
+::: conclusion
+La simulación Monte Carlo (10,000 repeticiones por tamaño muestral) respalda las propiedades teóricas. Al pasar de 30 a 4,464 observaciones, la varianza teórica disminuye **99.33 %**. Las pequeñas desviaciones empíricas de la eficiencia se deben a la simulación. Estos resultados no garantizan representatividad de la muestra original.
+:::
+
+:::
+
+# Bloque 4. Método pivotal e intervalos de confianza {.bloque-estadistico .bloque-4}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+# ============================================================
+# BLOQUE 4. MÉTODO PIVOTAL E INTERVALOS DE CONFIANZA
+# ============================================================
+
+# 4.1 Parámetros generales
+
+confianza <- 0.95
+alpha <- 1 - confianza
+
+n <- nrow(data)
+p_hat <- mean(data$Depression_num)
+
+z <- qnorm(1 - alpha / 2)
+
+
+# ============================================================
+# 4.2 INTERVALOS PARA LA PROPORCIÓN
+# ============================================================
+
+# Error estándar y margen de error
+
+EE_prop <- sqrt(p_hat * (1 - p_hat) / n)
+
+ME_prop <- z * EE_prop
+
+
+# Intervalo de Wald
+
+LI_Wald <- p_hat - ME_prop
+LS_Wald <- p_hat + ME_prop
+
+
+# Intervalo de Wilson
+
+centro_Wilson <- (p_hat + z^2 / (2 * n)) /
+  (1 + z^2 / n)
+
+ME_Wilson <- (
+  z * sqrt(
+    p_hat * (1 - p_hat) / n +
+      z^2 / (4 * n^2)
+  )
+) / (1 + z^2 / n)
+
+LI_Wilson <- centro_Wilson - ME_Wilson
+LS_Wilson <- centro_Wilson + ME_Wilson
+
+
+# Intervalo binomial exacto de Clopper-Pearson
+
+IC_exacto <- binom.test(
+  x = sum(data$Depression_num),
+  n = n,
+  conf.level = confianza
+)$conf.int
+
+
+# Tabla de intervalos para la proporción
+
+tabla_IC_proporcion <- data.frame(
+  Metodo = c(
+    "Wald",
+    "Wilson",
+    "Binomial exacto"
+  ),
+  Estimacion = p_hat,
+  Limite_inferior = c(
+    LI_Wald,
+    LI_Wilson,
+    IC_exacto[1]
+  ),
+  Limite_superior = c(
+    LS_Wald,
+    LS_Wilson,
+    IC_exacto[2]
+  )
+) %>%
+  mutate(
+    Amplitud = Limite_superior - Limite_inferior
+  )
+
+knitr::kable(
+  tabla_IC_proporcion,
+  digits = 6,
+  caption = "Intervalos de confianza para la proporción de depresión"
+)
+
+
+# ============================================================
+# 4.3 INTERVALOS PARA LAS MEDIAS
+# ============================================================
+
+variables_cuantitativas <- c(
+  "Age",
+  "Current_semester",
+  "CGPA",
+  "Cost_without_study"
+)
+
+nombres_variables <- c(
+  "Age" = "Edad",
+  "Current_semester" = "Semestre",
+  "CGPA" = "Promedio académico",
+  "Cost_without_study" = "Gastos personales"
+)
+
+
+# Función para calcular intervalos de medias
+
+calcular_IC_media <- function(x) {
+  
+  n_x <- length(x)
+  
+  media <- mean(x)
+  
+  DE <- sd(x)
+  
+  EE <- DE / sqrt(n_x)
+  
+  t_critico <- qt(
+    1 - alpha / 2,
+    df = n_x - 1
+  )
+  
+  ME <- t_critico * EE
+  
+  data.frame(
+    n = n_x,
+    Media = media,
+    DE = DE,
+    Error_estandar = EE,
+    Margen_error = ME,
+    Limite_inferior = media - ME,
+    Limite_superior = media + ME
+  )
+}
+
+
+# Intervalos de confianza generales
+
+tabla_IC_medias <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    function(v) {
+      
+      resultado <- calcular_IC_media(data[[v]])
+      
+      resultado$Variable <- v
+      
+      resultado
+    }
+  )
+) %>%
+  select(Variable, everything())
+
+knitr::kable(
+  tabla_IC_medias,
+  digits = 4,
+  caption = "Intervalos de confianza del 95 % para las medias"
+)
+
+
+# ============================================================
+# 4.4 INTERVALOS DE MEDIAS SEGÚN DEPRESIÓN
+# ============================================================
+
+tabla_IC_grupos <- data %>%
+  select(
+    Depression,
+    all_of(variables_cuantitativas)
+  ) %>%
+  tidyr::pivot_longer(
+    cols = all_of(variables_cuantitativas),
+    names_to = "Variable",
+    values_to = "Valor"
+  ) %>%
+  group_by(Variable, Depression) %>%
+  group_modify(
+    ~ calcular_IC_media(.x$Valor)
+  ) %>%
+  ungroup()
+
+knitr::kable(
+  tabla_IC_grupos,
+  digits = 4,
+  caption = "Intervalos de confianza de las medias según depresión"
+)
+
+
+# ============================================================
+# 4.5 INTERVALOS PARA LAS VARIANZAS
+# ============================================================
+
+calcular_IC_varianza <- function(x) {
+  
+  n_x <- length(x)
+  
+  gl <- n_x - 1
+  
+  s2 <- var(x)
+  
+  chi_inferior <- qchisq(
+    alpha / 2,
+    df = gl
+  )
+  
+  chi_superior <- qchisq(
+    1 - alpha / 2,
+    df = gl
+  )
+  
+  LI <- gl * s2 / chi_superior
+  
+  LS <- gl * s2 / chi_inferior
+  
+  data.frame(
+    n = n_x,
+    Varianza = s2,
+    Limite_inferior = LI,
+    Limite_superior = LS,
+    DE = sqrt(s2),
+    LI_DE = sqrt(LI),
+    LS_DE = sqrt(LS)
+  )
+}
+
+
+tabla_IC_varianzas <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    function(v) {
+      
+      resultado <- calcular_IC_varianza(data[[v]])
+      
+      resultado$Variable <- v
+      
+      resultado
+    }
+  )
+) %>%
+  select(Variable, everything())
+
+knitr::kable(
+  tabla_IC_varianzas,
+  digits = 4,
+  caption = paste(
+    "Intervalos de confianza para las varianzas",
+    "bajo el supuesto de normalidad"
+  )
+)
+
+
+# ============================================================
+# 4.6 INTERVALOS BOOTSTRAP PARA LAS VARIANZAS
+# ============================================================
+
+set.seed(123)
+
+B_boot <- 5000
+
+calcular_bootstrap_varianza <- function(x) {
+  
+  n_x <- length(x)
+  
+  varianzas_boot <- replicate(
+    B_boot,
+    var(
+      sample(
+        x,
+        size = n_x,
+        replace = TRUE
+      )
+    )
+  )
+  
+  limites <- quantile(
+    varianzas_boot,
+    probs = c(
+      alpha / 2,
+      1 - alpha / 2
+    ),
+    names = FALSE
+  )
+  
+  data.frame(
+    Varianza = var(x),
+    LI_bootstrap = limites[1],
+    LS_bootstrap = limites[2],
+    LI_DE_bootstrap = sqrt(limites[1]),
+    LS_DE_bootstrap = sqrt(limites[2])
+  )
+}
+
+
+tabla_IC_bootstrap <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    function(v) {
+      
+      resultado <- calcular_bootstrap_varianza(data[[v]])
+      
+      resultado$Variable <- v
+      
+      resultado
+    }
+  )
+) %>%
+  select(Variable, everything())
+
+knitr::kable(
+  tabla_IC_bootstrap,
+  digits = 4,
+  caption = "Intervalos bootstrap para las varianzas"
+)
+
+
+# Comparación de los métodos
+
+tabla_comparacion_varianzas <- tabla_IC_varianzas %>%
+  select(
+    Variable,
+    Varianza,
+    LI_chi = Limite_inferior,
+    LS_chi = Limite_superior
+  ) %>%
+  left_join(
+    tabla_IC_bootstrap %>%
+      select(
+        Variable,
+        LI_bootstrap,
+        LS_bootstrap
+      ),
+    by = "Variable"
+  )
+
+# knitr::kable(
+#   tabla_comparacion_varianzas,
+#   digits = 4,
+#   caption = "Comparación de intervalos para las varianzas"
+# )
+
+
+# ============================================================
+# 4.7 GRÁFICAS
+# ============================================================
+
+# Gráfica 1. Intervalos para la proporción
+
+grafica_IC_proporcion <- ggplot(
+  tabla_IC_proporcion,
+  aes(
+    x = Estimacion * 100,
+    y = Metodo
+  )
+) +
+  geom_vline(
+    xintercept = p_hat * 100,
+    color = "#C65D7B",
+    linetype = "dashed"
+  ) +
+  geom_segment(
+    aes(
+      x = Limite_inferior * 100,
+      xend = Limite_superior * 100,
+      yend = Metodo
+    ),
+    color = "#258D86",
+    linewidth = 1.2
+  ) +
+  geom_point(
+    color = "#258D86",
+    size = 3
+  ) +
+  labs(
+    title = "Intervalos de confianza de la proporción",
+    subtitle = "Nivel de confianza del 95 %",
+    x = "Estudiantes con depresión (%)",
+    y = NULL,
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto
+
+print(grafica_IC_proporcion)
+
+
+# Gráfica 2. Intervalos de medias por grupo
+
+datos_grafica_IC <- tabla_IC_grupos %>%
+  mutate(
+    Variable = factor(
+      Variable,
+      levels = variables_cuantitativas,
+      labels = unname(nombres_variables)
+    ),
+    Depression = factor(
+      Depression,
+      levels = c("No", "Yes"),
+      labels = c(
+        "Sin depresión",
+        "Con depresión"
+      )
+    )
+  )
+
+grafica_IC_medias <- ggplot(
+  datos_grafica_IC,
+  aes(
+    x = Depression,
+    y = Media,
+    color = Depression
+  )
+) +
+  geom_errorbar(
+    aes(
+      ymin = Limite_inferior,
+      ymax = Limite_superior
+    ),
+    width = 0.15,
+    linewidth = 1
+  ) +
+  geom_point(size = 3) +
+  facet_wrap(
+    ~ Variable,
+    scales = "free_y",
+    ncol = 2
+  ) +
+  scale_color_manual(
+    values = c(
+      "Sin depresión" = "#258D86",
+      "Con depresión" = "#C65D7B"
+    )
+  ) +
+  labs(
+    title = "Intervalos de confianza de las medias",
+    subtitle = "Comparación según depresión",
+    x = NULL,
+    y = "Media e intervalo del 95 %",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(size = 9)
+  )
+
+print(grafica_IC_medias)
+
+
+# Gráfica 3. Comparación de intervalos de varianza
+
+datos_IC_varianzas <- bind_rows(
+  tabla_IC_varianzas %>%
+    transmute(
+      Variable,
+      Varianza,
+      LI = Limite_inferior,
+      LS = Limite_superior,
+      Metodo = "Chi-cuadrada"
+    ),
+  tabla_IC_bootstrap %>%
+    transmute(
+      Variable,
+      Varianza,
+      LI = LI_bootstrap,
+      LS = LS_bootstrap,
+      Metodo = "Bootstrap"
+    )
+) %>%
+  mutate(
+    Variable = factor(
+      Variable,
+      levels = variables_cuantitativas,
+      labels = unname(nombres_variables)
+    )
+  )
+
+grafica_IC_varianzas <- ggplot(
+  datos_IC_varianzas,
+  aes(
+    x = Metodo,
+    y = Varianza,
+    color = Metodo
+  )
+) +
+  geom_errorbar(
+    aes(
+      ymin = LI,
+      ymax = LS
+    ),
+    width = 0.15,
+    linewidth = 1
+  ) +
+  geom_point(size = 3) +
+  facet_wrap(
+    ~ Variable,
+    scales = "free_y",
+    ncol = 2
+  ) +
+  scale_color_manual(
+    values = c(
+      "Chi-cuadrada" = "#C65D7B",
+      "Bootstrap" = "#258D86"
+    )
+  ) +
+  labs(
+    title = "Intervalos de confianza de las varianzas",
+    subtitle = "Comparación de métodos",
+    x = NULL,
+    y = "Varianza e intervalo del 95 %",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(legend.position = "none")
+
+print(grafica_IC_varianzas)
+
+```
+
+## Fundamentos y metodología
+La estimación puntual proporciona un único valor para aproximar un parámetro poblacional desconocido. Sin embargo, no permite conocer directamente la incertidumbre asociada a dicha estimación.
+
+Por esta razón, se construyen intervalos de confianza que permiten establecer un rango de valores compatibles con los datos observados y los supuestos del modelo probabilístico.
+
+### 4.1. Teorema central del límite
+
+Bajo los supuestos de independencia y varianza finita:
+
+$$
+\frac{\bar{X}-\mu}{\sigma/\sqrt{n}}
+\xrightarrow{d}N(0,1)
+$$
+
+Para una distribución Bernoulli:
+
+$$
+\frac{\hat{p}-p}{\sqrt{p(1-p)/n}}
+\xrightarrow{d}N(0,1)
+$$
+
+### 4.2. Método pivotal
+
+Consiste en construir una cantidad cuya distribución no depende de parámetros desconocidos y despejar el parámetro de interés:
+
+$$
+P(a\leq Q\leq b)=1-\alpha
+$$
+
+Se utiliza un nivel de confianza del 95 %, con $\alpha=0.05$.
+
+### 4.3. Intervalo de confianza para una proporción
+
+La proporción observada es:
+
+$$
+\hat{p}=\frac{1201}{4464}=0.269041
+$$
+
+#### Método de Wald
+
+$$
+IC_{95\%}(p)=\hat{p}\pm1.96
+\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}
+$$
+
+| Indicador       |  Resultado |
+|-----------------|-----------:|
+| Error estándar  | 0.00663734 |
+| Margen de error |   0.013009 |
+| Límite inferior |    25.60 % |
+| Límite superior |    28.21 % |
+
+#### Método de Wilson
+
+$$
+IC_{Wilson}(p)=
+\frac{\hat{p}+\frac{z^2}{2n}\pm
+z\sqrt{\frac{\hat{p}(1-\hat{p})}{n}+
+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}
+$$
+
+Se comparan los métodos Wald, Wilson y binomial exacto.
+
+### 4.4. Intervalo de confianza para la media
+
+Cuando la varianza poblacional es desconocida:
+
+$$
+T=\frac{\bar{X}-\mu}{S/\sqrt{n}}
+$$
+
+Bajo normalidad, $T\sim t_{n-1}$.
+
+$$
+IC_{95\%}(\mu)=
+\bar{X}\pm t_{1-\alpha/2,n-1}
+\frac{S}{\sqrt{n}}
+$$
+
+Se aplica a edad, semestre, promedio académico y gastos personales, considerando también los grupos con y sin depresión.
+
+### 4.5. Intervalo de confianza para la varianza
+
+Bajo el supuesto de normalidad:
+
+$$
+Q=\frac{(n-1)S^2}{\sigma^2}
+\sim\chi^2_{n-1}
+$$
+
+$$
+IC_{95\%}(\sigma^2)=
+\left[
+\frac{(n-1)S^2}{\chi^2_{1-\alpha/2,n-1}},
+\frac{(n-1)S^2}{\chi^2_{\alpha/2,n-1}}
+\right]
+$$
+
+Los intervalos para la desviación estándar se obtienen mediante la raíz cuadrada de ambos límites.
+
+### 4.6. Método bootstrap
+
+Debido a las limitaciones del supuesto de normalidad, se realizan 5,000 remuestreos con reemplazo para estimar las varianzas.
+
+$$
+IC_{Bootstrap}(\sigma^2)=
+[Q_{0.025}(S^{2*}),Q_{0.975}(S^{2*})]
+$$
+
+::: nota-metodologica
+Un nivel de confianza del 95 % significa que, al repetir el procedimiento de muestreo, aproximadamente el 95 % de los intervalos contendría el verdadero parámetro.
+
+La generalización de los resultados está limitada por el desconocimiento del diseño muestral.
+:::
+
+## Interpretación de resultados
+::: interpretacion
+- **Proporción:** los tres métodos ofrecen resultados similares; Wilson estima un intervalo del 95 % de 25.62 % a 28.22 %.
+- **Medias:** los intervalos del promedio académico no se superponen; los de gastos personales presentan superposición considerable.
+- **Varianzas:** se prioriza bootstrap con 5,000 repeticiones por las limitaciones de normalidad.
+
+Los hallazgos preliminares se evalúan en el siguiente bloque, considerando las limitaciones del diseño muestral.
+:::
+
+:::
+
+# Bloque 5. Pruebas de hipótesis {.bloque-estadistico .bloque-5}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+
+# ============================================================
+# BLOQUE 5. PRUEBAS DE HIPÓTESIS
+# ============================================================
+
+library(dplyr)
+library(ggplot2)
+
+alpha <- 0.05
+
+variables_cuantitativas <- c(
+  "Age",
+  "Current_semester",
+  "CGPA",
+  "Cost_without_study"
+)
+
+variables_cualitativas <- c(
+  "Gender",
+  "Family_background",
+  "Relationship_status",
+  "Marital_status",
+  "Living_style",
+  "friend_circle",
+  "Health_condition",
+  "Home_division"
+)
+
+nombres_cuantitativas <- c(
+  "Age" = "Edad",
+  "Current_semester" = "Semestre",
+  "CGPA" = "Promedio académico",
+  "Cost_without_study" = "Gastos personales"
+)
+
+nombres_cualitativas <- c(
+  "Gender" = "Género",
+  "Family_background" = "Estrato socioeconómico",
+  "Relationship_status" = "Situación sentimental",
+  "Marital_status" = "Estado civil",
+  "Living_style" = "Tipo de vivienda",
+  "friend_circle" = "Círculo de amigos",
+  "Health_condition" = "Condición de salud",
+  "Home_division" = "División de residencia"
+)
+
+# Colores del proyecto
+
+color_verde <- "#258D86"
+color_rosa <- "#C65D7B"
+
+# Función para presentar correctamente los valores p
+
+formato_p <- function(p) {
+  format.pval(
+    p,
+    digits = 6,
+    eps = 2.2e-16
+  )
+}
+
+# Función general para presentar tablas
+# No modifica los valores numéricos originales
+
+mostrar_tabla <- function(tabla, titulo, decimales = 6) {
+  
+  tabla_presentacion <- tabla %>%
+    mutate(
+      across(
+        matches("^(Valor_p|p_)"),
+        formato_p
+      )
+    )
+  
+  knitr::kable(
+    tabla_presentacion,
+    digits = decimales,
+    row.names = FALSE,
+    caption = titulo
+  )
+}
+
+
+# ============================================================
+# 5.1 PRUEBA DE HIPÓTESIS PARA UNA PROPORCIÓN
+# ============================================================
+
+n <- nrow(data)
+
+casos <- sum(data$Depression_num)
+
+p_hat <- casos / n
+
+# Proporción de referencia ilustrativa
+
+p0 <- 0.25
+
+# Prueba binomial exacta
+
+prueba_binomial <- binom.test(
+  x = casos,
+  n = n,
+  p = p0,
+  alternative = "two.sided",
+  conf.level = 0.95
+)
+
+# Aproximación normal
+
+Z_prop <- (p_hat - p0) /
+  sqrt(p0 * (1 - p0) / n)
+
+p_Z <- 2 * pnorm(-abs(Z_prop))
+
+tabla_prueba_proporcion <- data.frame(
+  Metodo = c(
+    "Binomial exacta",
+    "Aproximación normal"
+  ),
+  Proporcion_observada = p_hat,
+  Proporcion_H0 = p0,
+  Estadistico = c(casos, Z_prop),
+  Valor_p = c(
+    prueba_binomial$p.value,
+    p_Z
+  )
+) %>%
+  mutate(
+    Decision = ifelse(
+      Valor_p < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_prueba_proporcion,
+  "Pruebas de hipótesis para una proporción"
+)
+
+
+# ============================================================
+# 5.2 PRUEBA T DE WELCH Y D DE COHEN
+# ============================================================
+
+calcular_prueba_medias <- function(v) {
+  
+  x1 <- data[[v]][data$Depression == "Yes"]
+  
+  x0 <- data[[v]][data$Depression == "No"]
+  
+  prueba <- t.test(
+    x1,
+    x0,
+    alternative = "two.sided",
+    var.equal = FALSE,
+    conf.level = 0.95
+  )
+  
+  n1 <- length(x1)
+  n0 <- length(x0)
+  
+  # Desviación estándar combinada
+  
+  Sp <- sqrt(
+    ((n1 - 1) * var(x1) +
+       (n0 - 1) * var(x0)) /
+      (n1 + n0 - 2)
+  )
+  
+  # Tamaño del efecto
+  
+  d <- (mean(x1) - mean(x0)) / Sp
+  
+  data.frame(
+    Variable = v,
+    Media_con_depresion = mean(x1),
+    Media_sin_depresion = mean(x0),
+    Diferencia = mean(x1) - mean(x0),
+    Estadistico_t = unname(prueba$statistic),
+    Grados_libertad = unname(prueba$parameter),
+    Valor_p = prueba$p.value,
+    LI_diferencia = prueba$conf.int[1],
+    LS_diferencia = prueba$conf.int[2],
+    Cohen_d = d
+  )
+}
+
+tabla_pruebas_medias <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    calcular_prueba_medias
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    ),
+    Magnitud = case_when(
+      abs(Cohen_d) < 0.20 ~ "Muy pequeña",
+      abs(Cohen_d) < 0.50 ~ "Pequeña",
+      abs(Cohen_d) < 0.80 ~ "Moderada",
+      TRUE ~ "Grande"
+    )
+  )
+
+mostrar_tabla(
+  tabla_pruebas_medias,
+  "Pruebas t de Welch y tamaños del efecto"
+)
+
+
+# ============================================================
+# 5.3 PRUEBA U DE MANN-WHITNEY
+# ============================================================
+
+tabla_mann_whitney <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    function(v) {
+      
+      x1 <- data[[v]][data$Depression == "Yes"]
+      
+      x0 <- data[[v]][data$Depression == "No"]
+      
+      prueba <- wilcox.test(
+        x1,
+        x0,
+        alternative = "two.sided",
+        exact = FALSE,
+        correct = TRUE
+      )
+      
+      data.frame(
+        Variable = v,
+        Mediana_con_depresion = median(x1),
+        Mediana_sin_depresion = median(x0),
+        Estadistico_U = unname(prueba$statistic),
+        Valor_p = prueba$p.value
+      )
+    }
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_mann_whitney,
+  "Pruebas U de Mann-Whitney"
+)
+
+
+# ============================================================
+# 5.4 PRUEBAS DE IGUALDAD DE VARIANZAS
+# ============================================================
+
+calcular_pruebas_varianzas <- function(v) {
+  
+  x1 <- data[[v]][data$Depression == "Yes"]
+  
+  x0 <- data[[v]][data$Depression == "No"]
+  
+  # Prueba F de Fisher
+  
+  prueba_F <- var.test(
+    x1,
+    x0,
+    alternative = "two.sided",
+    conf.level = 0.95
+  )
+  
+  # Prueba de Brown-Forsythe
+  
+  datos_BF <- data.frame(
+    Valor = c(x1, x0),
+    Grupo = factor(
+      c(
+        rep("Yes", length(x1)),
+        rep("No", length(x0))
+      )
+    )
+  ) %>%
+    group_by(Grupo) %>%
+    mutate(
+      Desviacion = abs(
+        Valor - median(Valor)
+      )
+    ) %>%
+    ungroup()
+  
+  modelo_BF <- lm(
+    Desviacion ~ Grupo,
+    data = datos_BF
+  )
+  
+  resultado_BF <- anova(modelo_BF)
+  
+  data.frame(
+    Variable = v,
+    Varianza_con_depresion = var(x1),
+    Varianza_sin_depresion = var(x0),
+    Cociente_varianzas = var(x1) / var(x0),
+    Estadistico_F = unname(prueba_F$statistic),
+    Valor_p_F = prueba_F$p.value,
+    LI_cociente = prueba_F$conf.int[1],
+    LS_cociente = prueba_F$conf.int[2],
+    Estadistico_BF = resultado_BF[["F value"]][1],
+    Valor_p_BF = resultado_BF[["Pr(>F)"]][1]
+  )
+}
+
+tabla_pruebas_varianzas <- bind_rows(
+  lapply(
+    variables_cuantitativas,
+    calcular_pruebas_varianzas
+  )
+) %>%
+  mutate(
+    Valor_p_F_Holm = p.adjust(
+      Valor_p_F,
+      method = "holm"
+    ),
+    Valor_p_BF_Holm = p.adjust(
+      Valor_p_BF,
+      method = "holm"
+    ),
+    Decision_BF = ifelse(
+      Valor_p_BF_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_pruebas_varianzas,
+  "Pruebas de igualdad de varianzas"
+)
+
+
+# ============================================================
+# 5.5 CHI-CUADRADA DE INDEPENDENCIA Y V DE CRAMÉR
+# ============================================================
+
+calcular_chi_cuadrada <- function(v) {
+  
+  tabla <- table(
+    data[[v]],
+    data$Depression
+  )
+  
+  # Frecuencias esperadas
+  
+  esperadas <- outer(
+    rowSums(tabla),
+    colSums(tabla)
+  ) / sum(tabla)
+  
+  # Estadístico chi-cuadrada de Pearson
+  
+  chi2 <- sum(
+    (tabla - esperadas)^2 / esperadas
+  )
+  
+  gl <- (nrow(tabla) - 1) *
+    (ncol(tabla) - 1)
+  
+  # Verificación de frecuencias esperadas
+  
+  cumple <- min(esperadas) >= 1 &&
+    mean(esperadas < 5) <= 0.20
+  
+  if (cumple) {
+    
+    valor_p <- pchisq(
+      chi2,
+      df = gl,
+      lower.tail = FALSE
+    )
+    
+    metodo <- "Chi-cuadrada"
+    
+  } else {
+    
+    prueba <- chisq.test(
+      tabla,
+      simulate.p.value = TRUE,
+      B = 10000
+    )
+    
+    valor_p <- prueba$p.value
+    
+    metodo <- "Chi-cuadrada simulada"
+  }
+  
+  # V de Cramér
+  
+  V <- sqrt(
+    chi2 /
+      (sum(tabla) *
+         min(
+           nrow(tabla) - 1,
+           ncol(tabla) - 1
+         ))
+  )
+  
+  data.frame(
+    Variable = v,
+    Metodo = metodo,
+    Chi_cuadrada = chi2,
+    Grados_libertad = gl,
+    Valor_p = valor_p,
+    Frecuencia_esperada_minima = min(esperadas),
+    Porcentaje_esperadas_menores_5 =
+      mean(esperadas < 5) * 100,
+    V_Cramer = V
+  )
+}
+
+set.seed(123)
+
+tabla_chi_cuadrada <- bind_rows(
+  lapply(
+    variables_cualitativas,
+    calcular_chi_cuadrada
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  ) %>%
+  arrange(desc(V_Cramer))
+
+mostrar_tabla(
+  tabla_chi_cuadrada,
+  "Pruebas de independencia y V de Cramér"
+)
+
+
+# ============================================================
+# 5.6 RESIDUOS ESTANDARIZADOS AJUSTADOS
+# ============================================================
+
+tabla_residuos <- bind_rows(
+  lapply(
+    variables_cualitativas,
+    function(v) {
+      
+      tabla <- table(
+        data[[v]],
+        data$Depression
+      )
+      
+      total <- sum(tabla)
+      
+      prop_filas <- rowSums(tabla) / total
+      
+      prop_columnas <- colSums(tabla) / total
+      
+      esperadas <- outer(
+        rowSums(tabla),
+        colSums(tabla)
+      ) / total
+      
+      residuos <- (tabla - esperadas) /
+        sqrt(
+          esperadas *
+            outer(
+              1 - prop_filas,
+              1 - prop_columnas
+            )
+        )
+      
+      data.frame(
+        Variable = v,
+        Categoria = rownames(tabla),
+        Residuo_sin_depresion =
+          unname(residuos[, "No"]),
+        Residuo_con_depresion =
+          unname(residuos[, "Yes"])
+      )
+    }
+  )
+)
+
+mostrar_tabla(
+  tabla_residuos,
+  "Residuos estandarizados ajustados",
+  decimales = 4
+)
+
+
+# ============================================================
+# 5.7 TABLA RESUMEN DE PRUEBAS CUANTITATIVAS
+# ============================================================
+
+tabla_resumen_pruebas <- tabla_pruebas_medias %>%
+  select(
+    Variable,
+    Diferencia,
+    Cohen_d,
+    p_Welch = Valor_p_Holm
+  ) %>%
+  left_join(
+    tabla_mann_whitney %>%
+      select(
+        Variable,
+        p_Mann_Whitney = Valor_p_Holm
+      ),
+    by = "Variable"
+  ) %>%
+  left_join(
+    tabla_pruebas_varianzas %>%
+      select(
+        Variable,
+        p_Brown_Forsythe = Valor_p_BF_Holm
+      ),
+    by = "Variable"
+  )
+
+mostrar_tabla(
+  tabla_resumen_pruebas,
+  "Resumen de pruebas con valores p ajustados"
+)
+
+
+# ============================================================
+# 5.8 REPRESENTACIONES GRÁFICAS
+# ============================================================
+
+# ------------------------------------------------------------
+# GRÁFICA 1. DIFERENCIAS DE MEDIAS
+# ------------------------------------------------------------
+
+datos_diferencias <- tabla_pruebas_medias %>%
+  mutate(
+    Variable = factor(
+      Variable,
+      levels = variables_cuantitativas,
+      labels = unname(nombres_cuantitativas)
+    ),
+    Significancia = ifelse(
+      Valor_p_Holm < alpha,
+      "Significativa",
+      "No significativa"
+    )
+  )
+
+grafica_diferencias <- ggplot(
+  datos_diferencias,
+  aes(
+    x = Diferencia,
+    y = "Diferencia",
+    color = Significancia
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_segment(
+    aes(
+      x = LI_diferencia,
+      xend = LS_diferencia,
+      yend = "Diferencia"
+    ),
+    linewidth = 1.2
+  ) +
+  geom_point(size = 3) +
+  facet_wrap(
+    ~ Variable,
+    scales = "free_x",
+    ncol = 2
+  ) +
+  scale_color_manual(
+    values = c(
+      "Significativa" = color_rosa,
+      "No significativa" = color_verde
+    )
+  ) +
+  labs(
+    title = "Diferencias de medias según depresión",
+    subtitle = "Con depresión menos sin depresión",
+    x = "Diferencia e IC individual del 95 %",
+    y = NULL,
+    color = NULL,
+    caption = paste(
+      "Fuente: Student Depression Detection Dataset",
+      "\nIC individuales del 95 %.",
+      "\nSignificancia determinada mediante ajuste de Holm."
+    )
+  ) +
+  tema_proyecto +
+  theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    legend.position = "bottom",
+    plot.caption = element_text(size = 9)
+  )
+
+print(grafica_diferencias)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 2. TAMAÑOS DEL EFECTO
+# ------------------------------------------------------------
+
+grafica_cohen <- ggplot(
+  datos_diferencias,
+  aes(
+    x = Cohen_d,
+    y = reorder(Variable, Cohen_d),
+    fill = Cohen_d > 0
+  )
+) +
+  geom_col(width = 0.65) +
+  geom_vline(
+    xintercept = 0,
+    color = "gray40"
+  ) +
+  geom_vline(
+    xintercept = c(-0.20, 0.20),
+    linetype = "dashed",
+    color = "gray60"
+  ) +
+  geom_text(
+    aes(
+      label = sprintf("%.3f", Cohen_d),
+      hjust = ifelse(Cohen_d > 0, -0.15, 1.15)
+    ),
+    size = 3.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "TRUE" = color_rosa,
+      "FALSE" = color_verde
+    )
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0.20, 0.20))
+  ) +
+  labs(
+    title = "Magnitud de las diferencias de medias",
+    subtitle = "Tamaño del efecto mediante d de Cohen",
+    x = "d de Cohen",
+    y = NULL,
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "none"
+  )
+
+print(grafica_cohen)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 3. INTENSIDAD DE ASOCIACIONES
+# ------------------------------------------------------------
+
+datos_cramer <- tabla_chi_cuadrada %>%
+  mutate(
+    Variable = unname(
+      nombres_cualitativas[Variable]
+    ),
+    Significancia = ifelse(
+      Valor_p_Holm < alpha,
+      "Significativa",
+      "No significativa"
+    )
+  )
+
+grafica_cramer <- ggplot(
+  datos_cramer,
+  aes(
+    x = V_Cramer,
+    y = reorder(Variable, V_Cramer),
+    fill = Significancia
+  )
+) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(
+      label = sprintf("%.3f", V_Cramer)
+    ),
+    hjust = -0.15,
+    size = 3.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Significativa" = color_rosa,
+      "No significativa" = color_verde
+    )
+  ) +
+  scale_x_continuous(
+    limits = c(0, 1),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "Asociación entre características y depresión",
+    subtitle = "Intensidad de asociación mediante V de Cramér",
+    x = "V de Cramér",
+    y = NULL,
+    fill = NULL,
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "bottom"
+  )
+
+print(grafica_cramer)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 4. RESIDUOS ESTANDARIZADOS
+# ------------------------------------------------------------
+
+# Traducción de categorías para mejorar la presentación
+
+datos_residuos <- tabla_residuos %>%
+  mutate(
+    Categoria = case_when(
+      Variable == "Gender" &
+        Categoria == "Female" ~ "Mujeres",
+      
+      Variable == "Gender" &
+        Categoria == "Male" ~ "Hombres",
+      
+      Variable == "friend_circle" &
+        Categoria == "Yes" ~ "Con amigos",
+      
+      Variable == "friend_circle" &
+        Categoria == "No" ~ "Sin amigos",
+      
+      Categoria == "Lower Middle class" ~ "Media baja",
+      Categoria == "Middle class" ~ "Media",
+      Categoria == "Rich class" ~ "Alta",
+      
+      Categoria == "Single" ~ "Soltero",
+      Categoria == "In a Relationship" ~ "En una relación",
+      Categoria == "Complicated" ~ "Complicada",
+      
+      Categoria == "Married" ~ "Casado",
+      Categoria == "Unmarried" ~ "No casado",
+      Categoria == "Separated" ~ "Separado",
+      
+      Categoria == "Family" ~ "Con familia",
+      Categoria == "Bachelor" ~ "Bachelor",
+      
+      Categoria == "Critical" ~ "Crítica",
+      Categoria == "Abnormal" ~ "Anormal",
+      Categoria == "Good" ~ "Buena",
+      Categoria == "Normal" ~ "Normal",
+      
+      TRUE ~ Categoria
+    ),
+    Variable = unname(
+      nombres_cualitativas[Variable]
+    )
+  )
+
+grafica_residuos <- ggplot(
+  datos_residuos,
+  aes(
+    x = Residuo_con_depresion,
+    y = Categoria,
+    fill = Residuo_con_depresion > 0
+  )
+) +
+  geom_col(width = 0.60) +
+  geom_vline(
+    xintercept = 0,
+    color = "gray40"
+  ) +
+  geom_vline(
+    xintercept = c(-1.96, 1.96),
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  facet_wrap(
+    ~ Variable,
+    scales = "free",
+    ncol = 2
+  ) +
+  scale_fill_manual(
+    values = c(
+      "TRUE" = color_rosa,
+      "FALSE" = color_verde
+    ),
+    labels = c(
+      "TRUE" = "Más casos de los esperados",
+      "FALSE" = "Menos casos de los esperados"
+    )
+  ) +
+  labs(
+    title = "Residuos estandarizados por categoría",
+    subtitle = "Casos observados frente a los esperados bajo independencia",
+    x = "Residuo estandarizado ajustado",
+    y = NULL,
+    fill = NULL,
+    caption = paste(
+      "Fuente: Student Depression Detection Dataset",
+      "\nEscalas independientes por panel.",
+      "\nLímites exploratorios: ±1.96, sin ajuste múltiple."
+    )
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "bottom",
+    axis.text.y = element_text(size = 9),
+    axis.text.x = element_text(size = 9),
+    strip.text = element_text(
+      size = 11,
+      face = "bold"
+    ),
+    panel.spacing = grid::unit(1.5, "lines"),
+    plot.caption = element_text(size = 9)
+  )
+
+# Guardar la gráfica con dimensiones amplias
+
+ggsave(
+  filename = "Bloque5_Residuos.png",
+  plot = grafica_residuos,
+  width = 12,
+  height = 13,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+# Mostrar la gráfica en el documento Quarto
+
+knitr::include_graphics(
+  "Bloque5_Residuos.png"
+)
+
+# ============================================================
+# FIN DEL BLOQUE 5
+# ============================================================
+
+
+
+```
+
+## Fundamentos y metodología
+Las pruebas de hipótesis permiten evaluar afirmaciones sobre parámetros poblacionales utilizando la información disponible en una muestra.
+
+En este apartado se busca determinar si existen diferencias estadísticamente significativas entre los estudiantes con y sin depresión, así como identificar asociaciones entre la depresión y las características económicas, académicas y sociodemográficas.
+
+### 5.1. Fundamentos de las pruebas de hipótesis
+
+Se establece un nivel de significancia de $\alpha=0.05$.
+
+| Criterio        | Decisión          |
+|-----------------|-------------------|
+| Valor p \< 0.05 | Rechazar $H_0$    |
+| Valor p ≥ 0.05  | No rechazar $H_0$ |
+
+El error tipo I consiste en rechazar una hipótesis nula verdadera y el tipo II en no rechazar una hipótesis nula falsa. La potencia estadística es $1-\beta$.
+
+### 5.2. Prueba de hipótesis para una proporción
+
+Se utiliza una prueba binomial exacta para comparar la proporción observada de depresión con una referencia ilustrativa del 25 %.
+
+$$
+H_0:p=0.25,\qquad H_1:p\neq0.25
+$$
+
+$$
+\hat{p}=\frac{1201}{4464}=0.269041
+$$
+
+La aproximación normal utiliza el estadístico:
+
+$$
+Z=\frac{\hat{p}-p_0}{\sqrt{p_0(1-p_0)/n}}
+$$
+
+### 5.3. Prueba de hipótesis para dos medias independientes
+
+Se utiliza la prueba t de Welch para comparar edad, semestre, promedio académico y gastos personales entre estudiantes con y sin depresión, sin asumir igualdad de varianzas.
+
+$$
+H_0:\mu_1=\mu_0,\qquad H_1:\mu_1\neq\mu_0
+$$
+
+$$
+T=\frac{\bar{X}_1-\bar{X}_0}
+{\sqrt{S_1^2/n_1+S_0^2/n_0}}
+$$
+
+Los grados de libertad se aproximan mediante:
+
+$$
+\nu=\frac{(S_1^2/n_1+S_0^2/n_0)^2}
+{\frac{(S_1^2/n_1)^2}{n_1-1}+
+\frac{(S_0^2/n_0)^2}{n_0-1}}
+$$
+
+### 5.4. Tamaño del efecto: d de Cohen
+
+Cuantifica la magnitud de las diferencias entre medias.
+
+$$
+d=\frac{\bar{X}_1-\bar{X}_0}{S_p}
+$$
+
+$$
+S_p=\sqrt{\frac{(n_1-1)S_1^2+(n_0-1)S_0^2}{n_1+n_0-2}}
+$$
+
+| Valor absoluto de d  | Magnitud orientativa |
+|----------------------|----------------------|
+| Menor que 0.20       | Muy pequeña          |
+| 0.20 a menos de 0.50 | Pequeña              |
+| 0.50 a menos de 0.80 | Moderada             |
+| 0.80 o superior      | Grande               |
+
+### 5.5. Prueba U de Mann-Whitney
+
+Compara las distribuciones mediante rangos sin asumir normalidad.
+
+$$
+H_0:F_1(x)=F_0(x),\qquad H_1:F_1(x)\neq F_0(x)
+$$
+
+$$
+U_1=R_1-\frac{n_1(n_1+1)}{2}
+$$
+
+No debe interpretarse directamente como una prueba de medianas sin supuestos adicionales.
+
+### 5.6. Prueba de igualdad de varianzas
+
+$$
+H_0:\sigma_1^2=\sigma_0^2,\qquad
+H_1:\sigma_1^2\neq\sigma_0^2
+$$
+
+| Prueba | Estadístico | Característica |
+|------------------------|------------------------|------------------------|
+| F de Fisher | $F=S_1^2/S_0^2$ | Requiere normalidad |
+| Brown-Forsythe | $Z_{ij}=|X_{ij}-\widetilde{X}_j|$ | Mayor robustez ante falta de normalidad |
+
+### 5.7. Prueba chi-cuadrada de independencia
+
+Evalúa la asociación entre la depresión y las variables cualitativas.
+
+- $H_0$: las variables son independientes.
+- $H_1$: las variables no son independientes.
+
+$$
+E_{ij}=\frac{(\text{Total fila})(\text{Total columna})}{n}
+$$
+
+$$
+\chi^2=\sum_{i=1}^{r}\sum_{j=1}^{c}
+\frac{(O_{ij}-E_{ij})^2}{E_{ij}}
+$$
+
+Los grados de libertad son $(r-1)(c-1)$. Se verifican las frecuencias esperadas.
+
+### 5.8. Intensidad de asociación: V de Cramér
+
+$$
+V=\sqrt{\frac{\chi^2}{n\min(r-1,c-1)}}
+$$
+
+Toma valores entre cero y uno. Los valores cercanos a uno indican asociaciones más fuertes.
+
+### 5.9. Corrección por comparaciones múltiples
+
+Se aplica el ajuste de Holm dentro de cada familia de pruebas para controlar el error tipo I. Se reportan los valores p originales y ajustados.
+
+::: nota-metodologica
+La significancia estadística no implica relevancia práctica ni causalidad. Los resultados deben complementarse con los tamaños del efecto.
+:::
+
+## Interpretación de resultados
+| Prueba | Resultado principal |
+|---|---|
+| Binomial exacta | La proporción de 26.90 % difiere del 25 % ilustrativo ($p=0.003490$). |
+| Aproximación normal | Confirma el resultado ($p=0.003303$). |
+| Welch | Solo el promedio académico presenta diferencias de medias tras el ajuste de Holm. |
+| d de Cohen | Efecto pequeño en promedio académico ($d=-0.218044$). |
+| Mann-Whitney | Diferencias significativas en rangos de edad, promedio y gastos. |
+| Fisher y Brown-Forsythe | Varianza del promedio académico 14.70 % mayor con depresión. |
+
+Welch contrasta medias y Mann-Whitney rangos; sus resultados no son contradictorios. Se prioriza Brown-Forsythe por su robustez ante falta de normalidad.
+
+#### Asociación entre variables cualitativas
+
+Siete de ocho variables presentan asociaciones significativas. El género es la excepción ($p_{\text{Holm}}=0.616519$). Las mayores V de Cramér corresponden a condición de salud (0.813268), situación sentimental (0.264397) y estado civil (0.152501). Todas las frecuencias esperadas superan cinco. La condición de salud requiere cautela por su posible relación con la construcción de la variable depresión.
+
+#### Residuos estandarizados
+
+Se observaron más casos de los esperados entre estudiantes con salud crítica, solteros, sin amigos y de clase media baja. Los residuos son exploratorios y no incorporan una corrección adicional por comparaciones múltiples.
+
+::: conclusion
+El rendimiento académico presenta diferencias en medias, rangos y varianzas; las características sociales y de salud muestran asociaciones relevantes. Los resultados no implican causalidad y su generalización está limitada por el diseño muestral desconocido.
+:::
+
+:::
+
+# Bloque 6. Análisis de varianza (ANOVA) {.bloque-estadistico .bloque-6}
+
+::: {.panel-tabset}
+
+## Resultados y procedimiento en R
+
+```{r}
+
+# ============================================================
+# BLOQUE 6. ANOVA Y COMPARACIONES MÚLTIPLES
+# ============================================================
+
+library(dplyr)
+library(ggplot2)
+
+alpha <- 0.05
+
+color_verde <- "#258D86"
+color_rosa <- "#C65D7B"
+
+# ============================================================
+# 6.9 CONFIGURACIÓN DEL ANÁLISIS
+# ============================================================
+
+combinaciones <- data.frame(
+  Variable = c(
+    "Cost_without_study",
+    "CGPA",
+    "Cost_without_study",
+    "CGPA"
+  ),
+  Factor = c(
+    "Family_background",
+    "Family_background",
+    "Relationship_status",
+    "Relationship_status"
+  ),
+  Analisis = c(
+    "Gastos según estrato",
+    "Promedio según estrato",
+    "Gastos según situación sentimental",
+    "Promedio según situación sentimental"
+  )
+)
+
+# Preparación de los datos
+
+preparar_anova <- function(variable, factor) {
+  
+  data.frame(
+    Y = data[[variable]],
+    Grupo = as.factor(data[[factor]])
+  ) %>%
+    filter(complete.cases(.)) %>%
+    mutate(Grupo = droplevels(Grupo))
+}
+
+# Formato de valores p
+
+formato_p <- function(p) {
+  format.pval(
+    p,
+    digits = 6,
+    eps = 2.2e-16
+  )
+}
+
+# Función para presentar tablas
+
+mostrar_tabla <- function(tabla, titulo, decimales = 6) {
+  
+  tabla_presentacion <- tabla %>%
+    mutate(
+      across(
+        matches("^(Valor_p|p_)"),
+        formato_p
+      )
+    )
+  
+  knitr::kable(
+    tabla_presentacion,
+    digits = decimales,
+    row.names = FALSE,
+    caption = titulo
+  )
+}
+
+
+# ============================================================
+# 6.10 ESTADÍSTICA DESCRIPTIVA POR GRUPOS
+# ============================================================
+
+tabla_descriptiva_anova <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      datos %>%
+        group_by(Grupo) %>%
+        summarise(
+          n = n(),
+          Media = mean(Y),
+          Mediana = median(Y),
+          Varianza = var(Y),
+          DE = sd(Y),
+          Error_estandar = DE / sqrt(n),
+          LI = Media -
+            qt(0.975, n - 1) * Error_estandar,
+          LS = Media +
+            qt(0.975, n - 1) * Error_estandar,
+          .groups = "drop"
+        ) %>%
+        mutate(
+          Analisis = combinaciones$Analisis[i],
+          .before = 1
+        )
+    }
+  )
+)
+
+mostrar_tabla(
+  tabla_descriptiva_anova,
+  "Estadística descriptiva por grupos",
+  decimales = 4
+)
+
+
+# ============================================================
+# 6.11 EVALUACIÓN DE LOS SUPUESTOS
+# ============================================================
+
+tabla_supuestos <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      modelo <- aov(Y ~ Grupo, data = datos)
+      
+      # Normalidad de los residuos
+      
+      prueba_SW <- shapiro.test(
+        residuals(modelo)
+      )
+      
+      # Brown-Forsythe
+      
+      datos_BF <- datos %>%
+        group_by(Grupo) %>%
+        mutate(
+          Desviacion = abs(Y - median(Y))
+        ) %>%
+        ungroup()
+      
+      modelo_BF <- aov(
+        Desviacion ~ Grupo,
+        data = datos_BF
+      )
+      
+      resultado_BF <- summary(modelo_BF)[[1]]
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        Shapiro_W = unname(prueba_SW$statistic),
+        Valor_p_Shapiro = prueba_SW$p.value,
+        Brown_Forsythe_F =
+          resultado_BF[["F value"]][1],
+        Valor_p_BF =
+          resultado_BF[["Pr(>F)"]][1]
+      )
+    }
+  )
+) %>%
+  mutate(
+    Valor_p_Shapiro_Holm = p.adjust(
+      Valor_p_Shapiro,
+      method = "holm"
+    ),
+    Valor_p_BF_Holm = p.adjust(
+      Valor_p_BF,
+      method = "holm"
+    ),
+    Normalidad = ifelse(
+      Valor_p_Shapiro_Holm < alpha,
+      "Se rechaza normalidad",
+      "No se rechaza normalidad"
+    ),
+    Homogeneidad = ifelse(
+      Valor_p_BF_Holm < alpha,
+      "Varianzas diferentes",
+      "No se rechaza igualdad"
+    )
+  )
+
+mostrar_tabla(
+  tabla_supuestos,
+  "Evaluación de los supuestos del ANOVA"
+)
+
+
+# ============================================================
+# 6.12 ANOVA CLÁSICO
+# ============================================================
+
+tabla_anova_clasico <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      modelo <- aov(Y ~ Grupo, data = datos)
+      
+      resultado <- summary(modelo)[[1]]
+      
+      SC_entre <- resultado[["Sum Sq"]][1]
+      SC_dentro <- resultado[["Sum Sq"]][2]
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        SC_entre = SC_entre,
+        SC_dentro = SC_dentro,
+        SC_total = SC_entre + SC_dentro,
+        GL_entre = resultado[["Df"]][1],
+        GL_dentro = resultado[["Df"]][2],
+        CM_entre = resultado[["Mean Sq"]][1],
+        CM_dentro = resultado[["Mean Sq"]][2],
+        Estadistico_F = resultado[["F value"]][1],
+        Valor_p = resultado[["Pr(>F)"]][1]
+      )
+    }
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_anova_clasico,
+  "Resultados del ANOVA clásico"
+)
+
+
+# ============================================================
+# 6.13 ANOVA DE WELCH
+# ============================================================
+
+tabla_anova_welch <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      prueba <- oneway.test(
+        Y ~ Grupo,
+        data = datos,
+        var.equal = FALSE
+      )
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        Estadistico_F = unname(prueba$statistic),
+        GL_numerador = unname(prueba$parameter[1]),
+        GL_denominador = unname(prueba$parameter[2]),
+        Valor_p = prueba$p.value
+      )
+    }
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_anova_welch,
+  "Resultados del ANOVA de Welch"
+)
+
+
+# ============================================================
+# 6.14 PRUEBA DE KRUSKAL-WALLIS
+# ============================================================
+
+tabla_kruskal <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      prueba <- kruskal.test(
+        Y ~ Grupo,
+        data = datos
+      )
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        Estadistico_H = unname(prueba$statistic),
+        Grados_libertad = unname(prueba$parameter),
+        Valor_p = prueba$p.value
+      )
+    }
+  )
+) %>%
+  mutate(
+    Valor_p_Holm = p.adjust(
+      Valor_p,
+      method = "holm"
+    ),
+    Decision = ifelse(
+      Valor_p_Holm < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_kruskal,
+  "Resultados de Kruskal-Wallis"
+)
+
+
+# ============================================================
+# 6.15 COMPARACIONES MÚLTIPLES: TUKEY
+# ============================================================
+
+tabla_tukey <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      modelo <- aov(Y ~ Grupo, data = datos)
+      
+      prueba <- TukeyHSD(
+        modelo,
+        conf.level = 0.95
+      )$Grupo
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        Comparacion = rownames(prueba),
+        Diferencia = prueba[, "diff"],
+        LI = prueba[, "lwr"],
+        LS = prueba[, "upr"],
+        Valor_p_Tukey = prueba[, "p adj"]
+      )
+    }
+  )
+) %>%
+  mutate(
+    Decision = ifelse(
+      Valor_p_Tukey < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_tukey,
+  "Comparaciones múltiples mediante Tukey"
+)
+
+
+# ============================================================
+# 6.16 COMPARACIONES MÚLTIPLES: GAMES-HOWELL
+# ============================================================
+
+# Implementación sin instalar paquetes adicionales
+
+games_howell <- function(datos) {
+  
+  resumen <- datos %>%
+    group_by(Grupo) %>%
+    summarise(
+      n = n(),
+      Media = mean(Y),
+      Varianza = var(Y),
+      .groups = "drop"
+    )
+  
+  k <- nrow(resumen)
+  
+  pares <- combn(
+    seq_len(k),
+    2,
+    simplify = FALSE
+  )
+  
+  bind_rows(
+    lapply(
+      pares,
+      function(par) {
+        
+        i <- par[1]
+        j <- par[2]
+        
+        diferencia <-
+          resumen$Media[i] - resumen$Media[j]
+        
+        a <- resumen$Varianza[i] / resumen$n[i]
+        b <- resumen$Varianza[j] / resumen$n[j]
+        
+        error <- sqrt((a + b) / 2)
+        
+        q <- abs(diferencia) / error
+        
+        gl <- (a + b)^2 /
+          (
+            a^2 / (resumen$n[i] - 1) +
+              b^2 / (resumen$n[j] - 1)
+          )
+        
+        valor_p <- ptukey(
+          q,
+          nmeans = k,
+          df = gl,
+          lower.tail = FALSE
+        )
+        
+        q_critico <- qtukey(
+          0.95,
+          nmeans = k,
+          df = gl
+        )
+        
+        margen <- q_critico * error
+        
+        data.frame(
+          Comparacion = paste(
+            resumen$Grupo[i],
+            resumen$Grupo[j],
+            sep = " - "
+          ),
+          Diferencia = diferencia,
+          Estadistico_q = q,
+          Grados_libertad = gl,
+          LI = diferencia - margen,
+          LS = diferencia + margen,
+          Valor_p_GH = valor_p
+        )
+      }
+    )
+  )
+}
+
+tabla_games_howell <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      games_howell(datos) %>%
+        mutate(
+          Analisis = combinaciones$Analisis[i],
+          .before = 1
+        )
+    }
+  )
+) %>%
+  mutate(
+    Decision = ifelse(
+      Valor_p_GH < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_games_howell,
+  "Comparaciones múltiples mediante Games-Howell"
+)
+
+
+# ============================================================
+# 6.17 TAMAÑOS DEL EFECTO
+# ============================================================
+
+tabla_efectos_anova <- tabla_anova_clasico %>%
+  transmute(
+    Analisis,
+    Eta_cuadrada = SC_entre / SC_total,
+    Omega_cuadrada = pmax(
+      0,
+      (SC_entre - GL_entre * CM_dentro) /
+        (SC_total + CM_dentro)
+    )
+  ) %>%
+  mutate(
+    Porcentaje_variabilidad = Eta_cuadrada * 100,
+    Magnitud = case_when(
+      Eta_cuadrada < 0.01 ~ "Muy pequeña",
+      Eta_cuadrada < 0.06 ~ "Pequeña",
+      Eta_cuadrada < 0.14 ~ "Moderada",
+      TRUE ~ "Grande"
+    )
+  )
+
+mostrar_tabla(
+  tabla_efectos_anova,
+  "Tamaños del efecto del ANOVA"
+)
+
+
+# ============================================================
+# 6.18 RESUMEN GENERAL DE RESULTADOS
+# ============================================================
+
+tabla_resumen_anova <- tabla_supuestos %>%
+  select(
+    Analisis,
+    p_Shapiro = Valor_p_Shapiro_Holm,
+    p_Brown_Forsythe = Valor_p_BF_Holm
+  ) %>%
+  left_join(
+    tabla_anova_clasico %>%
+      select(
+        Analisis,
+        p_ANOVA = Valor_p_Holm
+      ),
+    by = "Analisis"
+  ) %>%
+  left_join(
+    tabla_anova_welch %>%
+      select(
+        Analisis,
+        p_Welch = Valor_p_Holm
+      ),
+    by = "Analisis"
+  ) %>%
+  left_join(
+    tabla_kruskal %>%
+      select(
+        Analisis,
+        p_Kruskal = Valor_p_Holm
+      ),
+    by = "Analisis"
+  ) %>%
+  left_join(
+    tabla_efectos_anova,
+    by = "Analisis"
+  ) %>%
+  mutate(
+    Decision_Welch = ifelse(
+      p_Welch < alpha,
+      "Rechazar H0",
+      "No rechazar H0"
+    )
+  )
+
+mostrar_tabla(
+  tabla_resumen_anova,
+  "Resumen general del análisis de varianza"
+)
+
+
+# ============================================================
+# 6.19 REPRESENTACIONES GRÁFICAS
+# ============================================================
+
+# Traducción de categorías
+
+traducir_grupo <- function(x) {
+  
+  recode(
+    as.character(x),
+    "Lower Middle class" = "Media baja",
+    "Middle class" = "Media",
+    "Rich class" = "Alta",
+    "Single" = "Soltero",
+    "In a Relationship" = "En una relación",
+    "Complicated" = "Complicada"
+  )
+}
+
+# Preparación de datos para las gráficas
+
+datos_graficas_anova <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      ) %>%
+        mutate(
+          Analisis = combinaciones$Analisis[i],
+          Grupo = traducir_grupo(Grupo)
+        )
+    }
+  )
+)
+
+# Función para guardar y mostrar gráficas amplias
+
+mostrar_grafica <- function(
+    grafica, archivo, ancho = 12, alto = 8) {
+  
+  ggsave(
+    filename = archivo,
+    plot = grafica,
+    width = ancho,
+    height = alto,
+    units = "in",
+    dpi = 300,
+    bg = "white"
+  )
+  
+  knitr::include_graphics(archivo)
+}
+
+
+# ------------------------------------------------------------
+# GRÁFICA 1. DISTRIBUCIÓN POR GRUPOS
+# ------------------------------------------------------------
+
+grafica_boxplot_anova <- ggplot(
+  datos_graficas_anova,
+  aes(x = Grupo, y = Y)
+) +
+  geom_boxplot(
+    fill = color_verde,
+    alpha = 0.75,
+    width = 0.60,
+    outlier.alpha = 0.35
+  ) +
+  facet_wrap(
+    ~ Analisis,
+    scales = "free",
+    ncol = 2
+  ) +
+  labs(
+    title = "Distribución de las variables por grupos",
+    subtitle = "Estrato socioeconómico y situación sentimental",
+    x = NULL,
+    y = "Valor observado",
+    caption = paste(
+      "Fuente: Student Depression Detection Dataset",
+      "\nGastos en unidades monetarias y CGPA en escala original."
+    )
+  ) +
+  tema_proyecto +
+  theme(
+    axis.text.x = element_text(
+      angle = 20,
+      hjust = 1
+    ),
+    panel.spacing = grid::unit(1.5, "lines")
+  )
+
+mostrar_grafica(
+  grafica_boxplot_anova,
+  "Bloque6_Boxplots.png"
+)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 2. NORMALIDAD DE LOS RESIDUOS
+# ------------------------------------------------------------
+
+datos_residuos_anova <- bind_rows(
+  lapply(
+    seq_len(nrow(combinaciones)),
+    function(i) {
+      
+      datos <- preparar_anova(
+        combinaciones$Variable[i],
+        combinaciones$Factor[i]
+      )
+      
+      modelo <- aov(Y ~ Grupo, data = datos)
+      
+      data.frame(
+        Analisis = combinaciones$Analisis[i],
+        Residuo = residuals(modelo)
+      )
+    }
+  )
+)
+
+grafica_qq_anova <- ggplot(
+  datos_residuos_anova,
+  aes(sample = Residuo)
+) +
+  stat_qq(
+    color = color_verde,
+    alpha = 0.45,
+    size = 0.9
+  ) +
+  stat_qq_line(
+    color = color_rosa,
+    linewidth = 1
+  ) +
+  facet_wrap(
+    ~ Analisis,
+    scales = "free",
+    ncol = 2
+  ) +
+  labs(
+    title = "Evaluación de la normalidad de los residuos",
+    subtitle = "Gráficos cuantiles-cuantiles (Q-Q)",
+    x = "Cuantiles teóricos",
+    y = "Cuantiles observados",
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto
+
+mostrar_grafica(
+  grafica_qq_anova,
+  "Bloque6_Normalidad.png"
+)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 3. MEDIAS E INTERVALOS DE CONFIANZA
+# ------------------------------------------------------------
+
+datos_medias_anova <- tabla_descriptiva_anova %>%
+  mutate(
+    Grupo = traducir_grupo(Grupo)
+  )
+
+grafica_medias_anova <- ggplot(
+  datos_medias_anova,
+  aes(x = Grupo, y = Media)
+) +
+  geom_errorbar(
+    aes(ymin = LI, ymax = LS),
+    width = 0.15,
+    color = color_verde,
+    linewidth = 0.9
+  ) +
+  geom_point(
+    color = color_rosa,
+    size = 3
+  ) +
+  facet_wrap(
+    ~ Analisis,
+    scales = "free",
+    ncol = 2
+  ) +
+  labs(
+    title = "Comparación de medias entre grupos",
+    subtitle = "Intervalos de confianza individuales del 95 %",
+    x = NULL,
+    y = "Media estimada",
+    caption = paste(
+      "Fuente: Student Depression Detection Dataset",
+      "\nLos intervalos no incorporan ajuste por comparaciones múltiples."
+    )
+  ) +
+  tema_proyecto +
+  theme(
+    axis.text.x = element_text(
+      angle = 20,
+      hjust = 1
+    ),
+    panel.spacing = grid::unit(1.5, "lines")
+  )
+
+mostrar_grafica(
+  grafica_medias_anova,
+  "Bloque6_Medias.png"
+)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 4. COMPARACIONES GAMES-HOWELL
+# ------------------------------------------------------------
+
+datos_GH <- tabla_games_howell %>%
+  mutate(
+    Significancia = ifelse(
+      Valor_p_GH < alpha,
+      "Significativa",
+      "No significativa"
+    )
+  )
+
+grafica_GH <- ggplot(
+  datos_GH,
+  aes(
+    x = Diferencia,
+    y = Comparacion,
+    color = Significancia
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_segment(
+    aes(
+      x = LI,
+      xend = LS,
+      yend = Comparacion
+    ),
+    linewidth = 1
+  ) +
+  geom_point(size = 3) +
+  facet_wrap(
+    ~ Analisis,
+    scales = "free",
+    ncol = 1
+  ) +
+  scale_color_manual(
+    values = c(
+      "Significativa" = color_rosa,
+      "No significativa" = color_verde
+    )
+  ) +
+  labs(
+    title = "Comparaciones múltiples entre grupos",
+    subtitle = "Método de Games-Howell",
+    x = "Diferencia de medias e IC simultáneo del 95 %",
+    y = NULL,
+    color = NULL,
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "bottom",
+    panel.spacing = grid::unit(1.5, "lines"),
+    axis.text.y = element_text(size = 9)
+  )
+
+mostrar_grafica(
+  grafica_GH,
+  "Bloque6_Games_Howell.png",
+  ancho = 12,
+  alto = 13
+)
+
+
+# ------------------------------------------------------------
+# GRÁFICA 5. TAMAÑOS DEL EFECTO
+# ------------------------------------------------------------
+
+datos_efectos <- bind_rows(
+  tabla_efectos_anova %>%
+    transmute(
+      Analisis,
+      Medida = "Eta cuadrada",
+      Efecto = Eta_cuadrada
+    ),
+  tabla_efectos_anova %>%
+    transmute(
+      Analisis,
+      Medida = "Omega cuadrada",
+      Efecto = Omega_cuadrada
+    )
+)
+
+grafica_efectos_anova <- ggplot(
+  datos_efectos,
+  aes(
+    x = Efecto,
+    y = Analisis,
+    fill = Medida
+  )
+) +
+  geom_col(
+    position = position_dodge(width = 0.75),
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = sprintf("%.4f", Efecto)),
+    position = position_dodge(width = 0.75),
+    hjust = -0.15,
+    size = 3.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Eta cuadrada" = color_verde,
+      "Omega cuadrada" = color_rosa
+    )
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.25))
+  ) +
+  labs(
+    title = "Magnitud de los efectos del ANOVA",
+    subtitle = "Comparación entre eta y omega cuadrada",
+    x = "Tamaño del efecto",
+    y = NULL,
+    fill = NULL,
+    caption = "Fuente: Student Depression Detection Dataset"
+  ) +
+  tema_proyecto +
+  theme(
+    legend.position = "bottom"
+  )
+
+mostrar_grafica(
+  grafica_efectos_anova,
+  "Bloque6_Tamanos_Efecto.png",
+  ancho = 12,
+  alto = 6
+)
+
+# ============================================================
+# FIN DEL BLOQUE 6
+# ============================================================
+
+```
+
+## Fundamentos y metodología
+### 6.1. Objetivo del análisis
+
+Identificar diferencias en los gastos personales y el rendimiento académico según el estrato socioeconómico y la situación sentimental de los estudiantes.
+
+### 6.2. ANOVA de un factor
+
+El modelo se expresa como:
+
+$$
+Y_{ij}=\mu+\tau_i+\varepsilon_{ij}
+$$
+
+Las hipótesis son:
+
+$$
+H_0:\mu_1=\mu_2=\cdots=\mu_k
+$$
+
+$$
+H_1:\text{Al menos una media es diferente}
+$$
+
+#### Descomposición de la variabilidad
+
+$$
+SC_T=SC_E+SC_D
+$$
+
+$$
+SC_E=\sum_{i=1}^{k}n_i(\bar{Y}_i-\bar{Y})^2
+$$
+
+$$
+SC_D=\sum_{i=1}^{k}\sum_{j=1}^{n_i}
+(Y_{ij}-\bar{Y}_i)^2
+$$
+
+El estadístico de prueba es:
+
+$$
+\boxed{F=\frac{SC_E/(k-1)}{SC_D/(N-k)}}
+$$
+
+Bajo la hipótesis nula:
+
+$$
+F\sim F_{k-1,N-k}
+$$
+
+### 6.3. Supuestos del ANOVA
+
+| Supuesto                  | Evaluación                  |
+|---------------------------|-----------------------------|
+| Independencia             | Diseño muestral             |
+| Normalidad                | Shapiro-Wilk y gráficos Q-Q |
+| Homogeneidad de varianzas | Brown-Forsythe              |
+
+La prueba Brown-Forsythe utiliza las desviaciones respecto a la mediana:
+
+$$
+Z_{ij}=|Y_{ij}-\widetilde{Y}_i|
+$$
+
+### 6.4. ANOVA de Welch
+
+Compara las medias sin exigir igualdad de varianzas, mediante las ponderaciones:
+
+$$
+w_i=\frac{n_i}{s_i^2}
+$$
+
+$$
+\bar{Y}_w=
+\frac{\sum_{i=1}^{k}w_i\bar{Y}_i}
+{\sum_{i=1}^{k}w_i}
+$$
+
+### 6.5. Prueba de Kruskal-Wallis
+
+Alternativa no paramétrica que compara las distribuciones mediante rangos.
+
+$$
+H=\frac{12}{N(N+1)}
+\sum_{i=1}^{k}\frac{R_i^2}{n_i}-3(N+1)
+$$
+
+El estadístico corregido por empates sigue aproximadamente una distribución $\chi^2_{k-1}$.
+
+### 6.6. Comparaciones múltiples
+
+#### Tukey
+
+Compara pares de medias bajo los supuestos del ANOVA clásico.
+
+$$
+q_{ij}=
+\frac{|\bar{Y}_i-\bar{Y}_j|}
+{\sqrt{\frac{CM_D}{2}
+(\frac{1}{n_i}+\frac{1}{n_j})}}
+$$
+
+#### Games-Howell
+
+Permite comparar grupos con varianzas y tamaños diferentes.
+
+$$
+q_{ij}=
+\frac{|\bar{Y}_i-\bar{Y}_j|}
+{\sqrt{\frac{1}{2}
+(\frac{s_i^2}{n_i}+\frac{s_j^2}{n_j})}}
+$$
+
+### 6.7. Tamaño del efecto
+
+$$
+\boxed{\eta^2=\frac{SC_E}{SC_T}}
+$$
+
+$$
+\boxed{\omega^2=
+\frac{SC_E-(k-1)CM_D}{SC_T+CM_D}}
+$$
+
+| Magnitud | Valor de referencia |
+|----------|--------------------:|
+| Pequeña  |                0.01 |
+| Moderada |                0.06 |
+| Grande   |                0.14 |
+
+Estos criterios son orientativos y deben interpretarse con cautela ante la heterogeneidad de varianzas.
+
+### 6.8. Estrategia de análisis
+
+| Variable dependiente | Factor de agrupación   |
+|----------------------|------------------------|
+| Gastos personales    | Estrato socioeconómico |
+| Promedio académico   | Estrato socioeconómico |
+| Gastos personales    | Situación sentimental  |
+| Promedio académico   | Situación sentimental  |
+
+Se aplican estadística descriptiva, evaluación de supuestos, ANOVA clásico, Welch, Kruskal-Wallis, comparaciones múltiples, tamaños del efecto y representaciones gráficas.
+
+::: nota-metodologica
+Se utiliza un nivel de significancia del 5 % y la corrección de Holm para los contrastes globales de cada familia de pruebas.
+
+Los resultados representan asociaciones estadísticas, no relaciones causales.
+:::
+
+## Interpretación de resultados
+#### Evaluación de los supuestos
+
+Shapiro-Wilk rechazó la normalidad de los residuos en los cuatro análisis. Brown-Forsythe identificó heterogeneidad de varianzas en gastos personales, por lo que se priorizaron Welch y Games-Howell.
+
+#### Resultados del ANOVA
+
+| Relación | Valor p de Welch (Holm) | $\eta^2$ | Resultado |
+|---|---:|---:|---|
+| Estrato y gastos | $<2.2\times10^{-16}$ | 0.3652 | Significativo |
+| Estrato y promedio | 0.445811 | 0.0004 | No significativo |
+| Situación sentimental y gastos | $1.31\times10^{-14}$ | 0.0159 | Significativo |
+| Situación sentimental y promedio | 0.040474 | 0.0018 | Significativo |
+
+#### Comparaciones múltiples
+
+- **Estrato y gastos:** diferencias entre todos los pares; clase alta frente a media baja: 13,011.23 unidades monetarias.
+- **Estrato y promedio:** sin diferencias significativas.
+- **Situación sentimental y gastos:** los solteros presentan menores gastos que los otros dos grupos.
+- **Situación sentimental y promedio:** quienes tienen una relación superan a los solteros en 0.033591 puntos.
+
+El ANOVA clásico, Welch y Kruskal-Wallis coinciden en sus decisiones tras Holm, aunque no contrastan exactamente las mismas hipótesis. Tukey y Games-Howell también coinciden en las decisiones entre pares.
+
+::: conclusion
+El estrato socioeconómico representa **36.52 %** de la variabilidad observada en gastos personales. La situación sentimental presenta efectos pequeños o muy pequeños. La significancia no implica relevancia práctica ni causalidad; la independencia no pudo verificarse mediante el diseño muestral.
+:::
+
+:::
+
+# 7. Síntesis, conclusiones y exportación
+
+## 7.1. Síntesis de los principales resultados
+
+A lo largo del estudio se aplicaron diferentes herramientas de estadística descriptiva e inferencial para analizar las características económicas, académicas y sociodemográficas de los estudiantes, así como su asociación con la depresión.
+
+| Análisis | Principal resultado |
+|------------------------------------|------------------------------------|
+| Estadística descriptiva | El 26.90 % de los 4464 estudiantes está clasificado con depresión. |
+| Estimación puntual | Los métodos de momentos y máxima verosimilitud produjeron la misma estimación de la proporción: 0.269041. |
+| Propiedades de los estimadores | Bajo el modelo Bernoulli planteado, el estimador de la proporción es insesgado, consistente y eficiente. |
+| Simulación Monte Carlo | Al aumentar el tamaño de muestra, disminuyeron la varianza y el error cuadrático medio del estimador. |
+| Intervalos de confianza | El intervalo de Wilson del 95 % para la proporción de depresión fue de 25.62 % a 28.22 %. |
+| Prueba de una proporción | Se rechazó la hipótesis de que la proporción de depresión fuera igual al 25 %. |
+| Comparación de medias | El promedio académico presentó diferencias significativas entre estudiantes con y sin depresión, después del ajuste de Holm. |
+| Pruebas no paramétricas | Se encontraron diferencias mediante rangos en la edad, el promedio académico y los gastos personales. |
+| Comparación de varianzas | El promedio académico presentó diferencias significativas entre las varianzas de ambos grupos. |
+| Pruebas de independencia | Siete de las ocho variables cualitativas presentaron asociaciones significativas con la depresión. El género fue la excepción. |
+| ANOVA | Las mayores diferencias se encontraron en los gastos personales según el estrato socioeconómico. |
+| Tamaños del efecto | El estrato socioeconómico representa el 36.52 % de la variabilidad observada en los gastos personales en el ANOVA de un factor. |
+
+Los resultados muestran que la significancia estadística debe analizarse junto con la magnitud de las diferencias, los supuestos de cada procedimiento y las limitaciones de la información disponible.
+
+## 7.2. Conclusión
+
+::: conclusion
+El **26.90 %** de los estudiantes analizados presentó depresión. Siete de las ocho variables cualitativas mostraron asociaciones significativas.
+
+- **Factores académicos:** los estudiantes con depresión registraron un menor promedio académico, aunque con un tamaño del efecto pequeño.
+- **Factores económicos:** los gastos personales presentaron diferencias significativas mediante rangos, pero no entre medias.
+- **Factores sociales:** la proporción de depresión fue mayor entre estudiantes sin círculo de amigos (34.27 %) que entre quienes sí cuentan con uno (24.04 %).
+- **Condición de salud:** presentó la mayor asociación con la depresión (V de Cramér = 0.813), aunque se desconoce si su clasificación incluye información sobre la propia depresión.
+- **Estrato socioeconómico:** representa el 36.52 % de la variabilidad observada en los gastos personales.
+
+Los resultados permiten identificar asociaciones estadísticas, pero no establecer relaciones causales.
+:::
+
+## 7.3. Exportación de resultados y reproducibilidad
+
+Con la finalidad de facilitar la revisión y reproducibilidad del análisis estadístico, se exportaron las tablas de resultados obtenidas durante la investigación.
+
+Asimismo, se registró la información de la sesión de R, incluyendo la versión del programa y los paquetes utilizados.
+
+La reproducibilidad permite que otros investigadores puedan ejecutar los procedimientos estadísticos bajo las mismas condiciones y verificar los resultados obtenidos.
+
+```{r}
+
+#| label: exportacion-resultados
+#| warning: false
+#| message: false
+
+dir.create("Resultados_Estadistica", showWarnings = FALSE)
+
+tablas_exportables <- c(
+  "tabla_descriptiva",
+  "tabla_frecuencias",
+  "tabla_comparacion",
+  "tabla_proporciones",
+  "tabla_estimacion",
+  "tabla_montecarlo",
+  "tabla_propiedades",
+  "tabla_IC_proporcion",
+  "tabla_IC_medias",
+  "tabla_IC_grupos",
+  "tabla_IC_varianzas",
+  "tabla_IC_bootstrap",
+  "tabla_comparacion_varianzas",
+  "tabla_prueba_proporcion",
+  "tabla_pruebas_medias",
+  "tabla_mann_whitney",
+  "tabla_pruebas_varianzas",
+  "tabla_chi_cuadrada",
+  "tabla_residuos",
+  "tabla_resumen_pruebas",
+  "tabla_descriptiva_anova",
+  "tabla_supuestos",
+  "tabla_anova_clasico",
+  "tabla_anova_welch",
+  "tabla_kruskal",
+  "tabla_tukey",
+  "tabla_games_howell",
+  "tabla_efectos_anova",
+  "tabla_resumen_anova"
+)
+
+for (nombre in tablas_exportables) {
+  if (exists(nombre)) {
+    write.csv(
+      get(nombre),
+      file = file.path(
+        "Resultados_Estadistica",
+        paste0(nombre, ".csv")
+      ),
+      row.names = FALSE,
+      fileEncoding = "UTF-8"
+    )
+  } else {
+    stop(paste("No se encontró la tabla:", nombre))
+  }
+}
+
+capture.output(
+  sessionInfo(),
+  file = "Resultados_Estadistica/Informacion_sesion.txt"
+)
+
+list.files("Resultados_Estadistica")
+
+
+```
+
+# 8. Referencias bibliográficas
+
+Rincón, L. (2012). *Curso elemental de probabilidad y estadística*. Sociedad Matemática Mexicana.
+
+Rincón, L. (2014). *Introducción a la probabilidad*.
+
+Rincón, L. (2017). *Estadística descriptiva*
+
+# 9. Declaración del uso de inteligencia artificial
+
+Durante la elaboración del presente proyecto se utilizó ChatGPT, herramienta de inteligencia artificial generativa desarrollada por OpenAI, como apoyo académico y técnico.
+
+Su uso se centró en las siguientes actividades:
+
+- Organización y estructuración del proyecto de investigación.
+
+- Explicación de conceptos teóricos, métodos estadísticos y procedimientos matemáticos.
+
+- Generación, revisión y corrección de código en el lenguaje de programación R.
+
+- Elaboración y mejora de tablas y representaciones gráficas.
+
+- Apoyo en la interpretación de los resultados estadísticos.
+
+- Redacción, revisión y organización del contenido del documento Quarto.
+
+Los procedimientos estadísticos fueron ejecutados en R, utilizando la base de datos seleccionada para la investigación. La inteligencia artificial se empleó como una herramienta de apoyo para el desarrollo del análisis y la comprensión de los temas abordados durante el curso.
+
+La responsabilidad sobre la revisión, validación, interpretación y presentación final de los resultados corresponde a las autoras del trabajo.
+
+Con esta declaración se busca garantizar la transparencia en el uso de herramientas de inteligencia artificial y promover su utilización responsable y ética dentro del ámbito académico.
